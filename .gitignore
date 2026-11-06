@@ -1,1 +1,42 @@
+# Data & Database dumps 
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
 
+# Data & Database dumps
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+*.db
+*.sqlite
+*.parquet
+*.pgn
+*.ndjson
+
+# Environment & Secrets
+.env
+.Renviron
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# R artifacts
+.Rhistory
+.RData
+.Rproj.user/
+
+# Model binaries
+outputs/models/*.joblib
+outputs/models/*.pkl
+outputs/models/*.rds
+renv/library/
+
+# Model binaries
+outputs/models/*.joblib
+outputs/models/*.pkl
+outputs/models/*.rds

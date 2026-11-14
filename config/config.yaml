@@ -1,0 +1,17 @@
+lichess_api:
+  target_players: 350
+  target_games: 20000
+  evals: true
+  clocks: true
+
+session_rules:
+  max_gap_minutes: 30
+
+math_constants:
+  wp_scaling_k: 0.00368208
+  blunder_delta_wp_cutoff: 0.20
+  mate_centipawn_bound: 10000
+
+cross_validation:
+  n_splits: 5
+  random_seed: 2010

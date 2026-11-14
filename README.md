@@ -28,7 +28,6 @@ data2010-group7-chess-zeitnot/
 ├── src/
 │
 ├── notebooks/
-
 ├── outputs/
 │   ├── figures/
 │   ├── models/

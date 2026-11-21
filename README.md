@@ -16,16 +16,18 @@ data2010-group7-chess-zeitnot/
 ├── renv.lock                       # R reproducible environment lockfile
 │
 ├── config/
-│   └── config.yaml                 # Shared constants: k = 0.00368208, blunder_threshold = 0.20, mate_cp = 10000
+│   └── config.yaml                 # Shared constants
 │
-├── data/                           # Ignored by Git except for .gitkeep and small schema samples
-│   ├── raw/                        # Raw NDJSON/PGN streams from Lichess REST API
-│   ├── interim/                    # Extracted SQL tables / Parquet files pre-imputation
-│   └── processed/                  # Cleaned & mice-imputed datasets ready for R inference & Python ML
-│
-├── sql/                            # 3NF/BCNF Relational Schema
+├── data/
+│   ├── raw/
+│   ├── interim/
+│   └── processed/
+├── sql/
+│   ├── 01_schema_ddl.sql
 │
 ├── src/
+|   ├── phase1_ingestion_py
+|       └── __init__.py
 │
 ├── notebooks/
 ├── outputs/

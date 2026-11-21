@@ -19,10 +19,10 @@ data2010-group7-chess-zeitnot/
 │   ├── interim/
 │   └── processed/
 ├── sql/
-│   ├── 01_schema_ddl.sql
+│   └── 01_schema_ddl.sql
 │
 ├── src/
-|   ├── phase1_ingestion_py
+|   └── phase1_ingestion_py
 |       └── __init__.py
 │
 ├── notebooks/

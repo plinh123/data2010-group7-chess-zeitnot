@@ -1,6 +1,14 @@
+paths:
+  raw_ndjson: "data/raw/lichess_game.ndjson"
+  interim_dir: "data/interim"
+  interim_parquet: "data/interim/raw_moves.parquet"
+  seed_player_csv: "data/raw/stratified_players.csv"
+
 lichess_api:
+  base_url: "https://lichess.org/api"
   target_players: 350
-  target_games: 20000
+  games_per_player: 65
+  perf_types: "blitz,rapid"
   evals: true
   clocks: true
 

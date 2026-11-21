@@ -1,1 +1,5 @@
-
+# sample to test fetch_lichess
+player_id,rating_tier
+DrNykterstein,2200+
+EricRosen,2200+
+nihalsarin2004,2200+

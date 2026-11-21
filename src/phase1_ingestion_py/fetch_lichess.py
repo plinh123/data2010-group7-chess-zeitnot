@@ -2,135 +2,141 @@ import csv
 import json
 import os
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 import requests
 
 from src.phase1_ingestion_py import PROJECT_ROOT, load_config
 
 
-def get_headers() -> dict:
-    headers = {"Accept": "application/x-ndjson"}
+def get_headers(accept: str = "application/x-ndjson") -> dict:
+    headers = {"Accept": accept}
     token = os.getenv("LICHESS_API_TOKEN", "").strip()
     if token:
         headers["Authorization"] = f"Bearer {token}"
     return headers
 
 
+def to_epoch_ms(date_str: str, end_of_day: bool = False) -> int:
+    """Convert 'YYYY-MM-DD' to UTC Unix timestamp in milliseconds for Lichess API."""
+    dt = datetime.strptime(date_str, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    if end_of_day:
+        dt = dt.replace(hour=23, minute=59, second=59, microsecond=999000)
+    return int(dt.timestamp() * 1000)
+
+
 def load_player_list(csv_path: Path) -> list[str]:
     """Load stratified Lichess usernames from CSV (column: player_id)."""
     if not csv_path.exists():
         raise FileNotFoundError(
-            f"Missing {csv_path}. Create a CSV with a 'player_id' column "
-            "containing ~300-400 stratified Lichess usernames."
+            f"Missing {csv_path}. Run seed_players.py first to generate it."
         )
     with open(csv_path, "r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         return [row["player_id"].strip() for row in reader if row.get("player_id")]
 
 
-def fetch_player_profile(username: str, base_url: str, headers: dict) -> dict:
-    """Fetch baseline Blitz/Rapid rating and rating deviation for Players table."""
-    url = f"{base_url}/user/{username}"
-    resp = requests.get(url, headers={"Authorization": headers.get("Authorization", "")}, timeout=15)
-    if resp.status_code != 200:
-        return {"player_id": username, "baseline_rating": 1500, "rating_deviation": None}
+def fetch_player_profiles(base_url: str, players: list[str], out_path: Path) -> None:
+    """Fetch player baseline ratings & rating deviations in batches of 300."""
+    profiles = []
+    for i in range(0, len(players), 300):
+        batch = players[i : i + 300]
+        r = requests.post(
+            f"{base_url}/users",
+            data=",".join(batch),
+            headers=get_headers(accept="application/json"),
+            timeout=30,
+        )
+        if r.status_code == 200:
+            profiles.extend(r.json())
+        time.sleep(0.5)
 
-    data = resp.json()
-    perfs = data.get("perfs", {})
-    # Prefer blitz rating, fallback to rapid
-    perf = perfs.get("blitz") or perfs.get("rapid") or {}
-    return {
-        "player_id": username.lower(),
-        "baseline_rating": int(perf.get("rating", 1500)),
-        "rating_deviation": perf.get("rd"),
-    }
-
-
-def fetch_games_for_user(
-    username: str,
-    base_url: str,
-    headers: dict,
-    max_games: int,
-    perf_types: str,
-) -> list[dict]:
-    """Stream evaluated games with clocks for a single user."""
-    url = f"{base_url}/games/user/{username}"
-    params = {
-        "max": max_games,
-        "rated": "true",
-        "perfType": perf_types,
-        "evals": "true",
-        "clocks": "true",
-        "opening": "true",
-        "pgnInJson": "true",
-        "analysed": "true",  # Only return games that already have Stockfish evals
-    }
-
-    for attempt in range(4):
-        resp = requests.get(url, headers=headers, params=params, stream=True, timeout=60)
-        if resp.status_code == 200:
-            games = []
-            for line in resp.iter_lines(decode_unicode=True):
-                if not line:
-                    continue
-                game_obj = json.loads(line)
-                # Keep only games containing both clocks and PGN eval annotations
-                if "clocks" in game_obj and "pgn" in game_obj and "[%eval" in game_obj["pgn"]:
-                    game_obj["_focal_player_id"] = username.lower()
-                    games.append(game_obj)
-            return games
-
-        if resp.status_code == 429:
-            wait = int(resp.headers.get("Retry-After", 60))
-            print(f"[429 Rate Limit] Sleeping {wait}s before retrying {username}...")
-            time.sleep(wait)
-        else:
-            print(f"[HTTP {resp.status_code}] Skipping {username} (attempt {attempt + 1})")
-            time.sleep(2 ** attempt)
-
-    return []
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(profiles, f, indent=2)
+    print(f"Saved {len(profiles)} player profiles to {out_path}")
 
 
 def main() -> None:
     cfg = load_config()
     api_cfg = cfg["lichess_api"]
-    raw_ndjson_path = PROJECT_ROOT / cfg["paths"]["raw_ndjson"]
+    base_url = api_cfg["base_url"]
+
     players_csv = PROJECT_ROOT / cfg["paths"]["seed_players_csv"]
-    profiles_out = PROJECT_ROOT / cfg["paths"]["interim_dir"] / "players_profiles.json"
+    raw_ndjson = PROJECT_ROOT / cfg["paths"]["raw_ndjson"]
+    profiles_json = PROJECT_ROOT / cfg["paths"]["interim_dir"] / "players_profiles.json"
 
-    raw_ndjson_path.parent.mkdir(parents=True, exist_ok=True)
-    profiles_out.parent.mkdir(parents=True, exist_ok=True)
+    players = load_player_list(players_csv)[: api_cfg.get("target_players", 360)]
+    since_ms = to_epoch_ms(api_cfg["since_date"], end_of_day=False)
+    until_ms = to_epoch_ms(api_cfg["until_date"], end_of_day=True)
 
-    usernames = load_player_list(players_csv)[: api_cfg["target_players"]]
-    headers = get_headers()
+    print(
+        f"Fetching Oct 2026 games ({api_cfg['since_date']} to {api_cfg['until_date']}) "
+        f"for {len(players)} players..."
+    )
 
+    # 1. Fetch player profiles
+    fetch_player_profiles(base_url, players, profiles_json)
+
+    # 2. Stream October 2026 games per player
+    raw_ndjson.parent.mkdir(parents=True, exist_ok=True)
+    seen_game_ids = set()
     total_games = 0
-    profiles = []
 
-    with open(raw_ndjson_path, "w", encoding="utf-8") as out_f:
-        for idx, username in enumerate(usernames, start=1):
-            profile = fetch_player_profile(username, api_cfg["base_url"], headers)
-            profiles.append(profile)
+    with open(raw_ndjson, "w", encoding="utf-8") as out_f:
+        for idx, player in enumerate(players, start=1):
+            params = {
+                "since": since_ms,
+                "until": until_ms,
+                "max": api_cfg.get("games_per_player", 65),
+                "rated": "true",
+                "analysed": "true",
+                "perfType": api_cfg.get("perf_types", "blitz,rapid"),
+                "evals": str(api_cfg.get("evals", True)).lower(),
+                "clocks": str(api_cfg.get("clocks", True)).lower(),
+                "pgnInJson": str(api_cfg.get("pgn_in_json", True)).lower(),
+            }
 
-            games = fetch_games_for_user(
-                username=username,
-                base_url=api_cfg["base_url"],
-                headers=headers,
-                max_games=api_cfg["games_per_player"],
-                perf_types=api_cfg["perf_types"],
+            url = f"{base_url}/games/user/{player}"
+            r = requests.get(
+                url,
+                params=params,
+                headers=get_headers(accept="application/x-ndjson"),
+                stream=True,
+                timeout=60,
             )
 
-            for g in games:
-                out_f.write(json.dumps(g) + "\n")
+            if r.status_code == 429:
+                print(f"[{idx}/{len(players)}] 429 Rate Limit on {player}. Sleeping 60s...")
+                time.sleep(60)
+                r = requests.get(
+                    url,
+                    params=params,
+                    headers=get_headers(accept="application/x-ndjson"),
+                    stream=True,
+                    timeout=60,
+                )
 
-            total_games += len(games)
-            print(f"[{idx}/{len(usernames)}] {username}: +{len(games)} games (total={total_games})")
-            time.sleep(api_cfg["request_delay_sec"])
+            if r.status_code != 200:
+                print(f"[{idx}/{len(players)}] {player}: HTTP {r.status_code} (skipped)")
+                continue
 
-    with open(profiles_out, "w", encoding="utf-8") as pf:
-        json.dump(profiles, pf, indent=2)
+            player_added = 0
+            for line in r.iter_lines(decode_unicode=True):
+                if not line:
+                    continue
+                game = json.loads(line)
+                gid = game.get("id")
+                if gid and gid not in seen_game_ids:
+                    seen_game_ids.add(gid)
+                    out_f.write(line + "\n")
+                    player_added += 1
+                    total_games += 1
 
-    print(f"Ingestion complete: {total_games} games written to {raw_ndjson_path}")
+            print(f"[{idx}/{len(players)}] {player}: +{player_added} games (total={total_games})")
+            time.sleep(api_cfg.get("request_delay_sec", 0.5))
+
+    print(f"Ingestion complete: {total_games} unique Oct 2026 games written to {raw_ndjson}")
 
 
 if __name__ == "__main__":

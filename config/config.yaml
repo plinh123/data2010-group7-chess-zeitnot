@@ -2,7 +2,7 @@ paths:
   raw_ndjson: "data/raw/lichess_game.ndjson"
   interim_dir: "data/interim"
   interim_parquet: "data/interim/raw_moves.parquet"
-  seed_player_csv: "data/raw/stratified_players.csv"
+  seed_players_csv: "data/raw/stratified_players.csv"
 
 lichess_api:
   base_url: "https://lichess.org/api"

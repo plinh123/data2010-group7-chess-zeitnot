@@ -12,7 +12,6 @@ data/processed/*
 *.sqlite
 *.parquet
 *.pgn
-*.ndjson
 
 # Environment & Secrets
 .env

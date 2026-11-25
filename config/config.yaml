@@ -6,12 +6,12 @@ paths:
 
 lichess_api:
   base_url: "https://lichess.org/api"
-  target_players: 350
+  target_players: 360
   games_per_player: 65
   perf_types: "blitz,rapid"
   evals: true
   clocks: true
-
+  
 session_rules:
   max_gap_minutes: 30
 

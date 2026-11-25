@@ -7,6 +7,9 @@ import requests
 
 from src.phase1_ingestion_py import PROJECT_ROOT, load_config
 
+from dotenv import load_dotenv
+load_dotenv()
+
 # Stratified Lichess brackets from 1300 Elo upward -> 360 players total
 TIER_QUOTAS = {
     "1300-1599": 90,

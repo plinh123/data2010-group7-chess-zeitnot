@@ -4,37 +4,36 @@ This project investigates when and why human decision-making breaks down under t
 
 ```
 data2010-group7-chess-zeitnot/
-├── .gitignore                      # Excludes raw data, SQLite/DB dumps, .env, R/Python caches
-├── .env.example                    # Template for DB credentials and Lichess API token
-├── README.md                       # Project overview, setup instructions, and pipeline execution order
-├── Makefile                        # One-command automation for Phases 1 -> 4
-├── requirements.txt                # Python dependencies
-├── renv.lock                       # R reproducible environment lockfile
-│
+├── .env
+├── .env.example
+├── .gitignore
+├── README.md
 ├── config/
-│   └── config.yaml                 # Shared constants
-│
+│   └── config.yaml
 ├── data/
-│   ├── raw/
 │   ├── interim/
-│   └── processed/
-├── sql/
-│   └── 01_schema_ddl.sql
-│
-├── src/
-|   └── phase1_ingestion_py
-|       └── __init__.py
-│
-├── notebooks/
+│   │   ├── chess_zeitnot.db
+│   │   ├── players_profiles.json
+│   │   └── raw_moves.parquet
+│   └── raw/
+│       ├── lichess_game.ndjson
+│       └── stratified_players.csv
+├── docs/
+│   └── DATA2010_Group7 (1).pdf
 ├── outputs/
-│   ├── figures/
-│   ├── models/
-│   └── tables/
-│
-└── docs/
-    ├── proposal/
-    │   └── DATA2010_Group7.pdf
-    └── report/
-        ├── main.tex
-        └── references.bib
+│   ├── figures
+│   ├── models
+│   └── tables
+├── sql/
+│   ├── 01_schema_ddl.sql
+│   ├── 02_indexes_constraints.sql
+│   └── 03_analytical_views.sql
+└── src/
+    └── phase1_ingestion_py/
+        ├── __init__.py
+        ├── build_sessions.py
+        ├── fetch_lichess.py
+        ├── load_db.py
+        ├── parse_moves.py
+        └── seed_players.py
 ```

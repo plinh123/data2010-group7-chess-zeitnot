@@ -1,0 +1,7 @@
+column,nulls_before,nulls_after,rows_handled,rule
+eval_after,645,0,645,"Terminal checkmate (move_san ending in '#'): is_mate_after=True, eval_after='#0', eval_after_cp_self=10000.0, eval_after_cp=1000.0"
+eval_after_cp_self,645,0,645,"Terminal checkmate (move_san ending in '#'): is_mate_after=True, eval_after='#0', eval_after_cp_self=10000.0, eval_after_cp=1000.0"
+eval_after_cp,645,0,645,"Terminal checkmate (move_san ending in '#'): is_mate_after=True, eval_after='#0', eval_after_cp_self=10000.0, eval_after_cp=1000.0"
+burn_rate,280,0,280,"Sub-second zeitnot floor: time_spent_sec / np.maximum(clock_prev_sec, 0.5)"
+winner,25577,0,25577,No winner on draw/stalemate games: filled with 'draw'
+opp_prev_time_spent_sec,5933,0,5933,White's first kept turn (ply==3 after Black's move 1 before clocks start): filled with 0.0 + flag_opp_prev_time_missing=True

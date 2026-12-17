@@ -24,7 +24,11 @@ BOARD_POSTURE_CP = 100
 
 
 def add_analysis_features(moves: pd.DataFrame) -> None:
-    """Derive features absent from the team's interim export."""
+    """Add missing analysis features in place from evaluations and clocks.
+
+    Derive win-probability loss, the blunder and time-pressure flags, and
+    posture from pre-move evaluation. Fill missing burn rates at zero clock.
+    """
     if 'delta_WP' not in moves and {'eval_before_cp_self', 'eval_after_cp_self', 'move_san'} <= set(moves):
         before = moves['eval_before_cp_self']
         after = moves['eval_after_cp_self']
@@ -56,6 +60,7 @@ def add_analysis_features(moves: pd.DataFrame) -> None:
 
 
 def load_moves(path: Path) -> pd.DataFrame:
+    """Read and validate focal moves, sort by game and ply, and bucket tilt measures."""
     moves = pd.read_parquet(path, engine='pyarrow')
     add_analysis_features(moves)
     missing = REQUIRED.difference(moves.columns)
@@ -95,6 +100,7 @@ def load_moves(path: Path) -> pd.DataFrame:
 
 
 def descriptive_stats(moves: pd.DataFrame) -> pd.DataFrame:
+    """Summarize move, game, player, and blunder counts overall and by each stratum."""
     measures = dict(
         n_moves=('ply', 'size'), n_games=('game_id', 'nunique'),
         n_players=('focal_player_id', 'nunique'), mean_delta_WP=('delta_WP', 'mean'),
@@ -111,6 +117,10 @@ def descriptive_stats(moves: pd.DataFrame) -> pd.DataFrame:
 
 
 def survival_panel(moves: pd.DataFrame) -> pd.DataFrame:
+    """Build positive-length ply intervals through each game's first blunder.
+
+    Games without an event end at the last observed focal move with event=0.
+    """
     optional = [name for name in ['is_black', 'player_rating', 'is_berserk'] if name in moves]
     columns = [*KEYS, 'ply', 'perf_type', 'rating_tier', 'player_color', *COVARIATES,
                'consecutive_game_group', 'prior_loss_streak_group', *optional]
@@ -131,6 +141,11 @@ def survival_panel(moves: pd.DataFrame) -> pd.DataFrame:
 
 
 def paired_blunders(moves: pd.DataFrame) -> pd.DataFrame:
+    """Match complete same-player turns at ply k-2, k, and k+2 around blunders.
+
+    Return one row per valid blunder, with player-level medians repeated
+    across that player's rows for downstream player-level analysis.
+    """
     context = ['rating_tier', 'perf_type', 'player_color', 'is_zeitnot_30s']
     pairs = moves[[*KEYS, 'ply', *context]].rename(columns={'ply': 'blunder_ply'}).copy()
     turns = moves.groupby(KEYS, sort=False, observed=True)
@@ -152,6 +167,7 @@ def paired_blunders(moves: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
+    """Run the preparation pipeline and write the three Task 16 tables."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path.cwd(), help='Project root')
     parser.add_argument('--input', type=Path, help='Override the cleaned input parquet path')

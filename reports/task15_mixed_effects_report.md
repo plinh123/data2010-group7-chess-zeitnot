@@ -10,8 +10,28 @@
 
 To account for repeated moves nested within games and players without violating independence, we fitted REML linear mixed-effects models (`statsmodels.formula.api.mixedlm`, OLS warm-started BFGS) predicting continuous decision error ($\Delta WP \in [0, 1]$) with player random intercepts (`groups=focal_player_id`) and game-grouped nested robustness checks (`groups=game_id`):
 
-- **Model 1A (RQ1):** $\Delta WP \sim z_{\log(\text{clock})} \times z_{\log(\text{time spent})} \times z_{\text{legal moves}} + z_{\text{rating}} + \text{rating\_diff} + \text{perf\_type} + \text{has\_increment} + \text{is\_berserk}$
-- **Model 1B (RQ3):** $\Delta WP \sim \text{Zeitnot} \times \text{posture} + \text{Zeitnot} \times \text{is\_black} + \text{consecutive\_game\_count} + \text{prior\_loss\_streak} + \text{controls}$ (evaluated at both $\le 30\text{s}$ and relative $\le 15\%$ clock thresholds)
+- **Model 1A (RQ1):
+
+$$
+\Delta WP \sim
+z_{\{\log(\text{clock})\}}
+\times z_{\{\log(\text{time spent})\}}
+\times z_{\{\text{legal moves}\}}
++ z_{\{\text{rating}\}} + \cdots
+$$
+
+- **Model 1B (RQ3):
+
+$$
+\Delta WP \sim
+\text{Zeitnot} \times \text{posture}
++ \text{Zeitnot} \times \text{is\_black}
++ \text{consecutive\_game\_count}
++ \text{prior\_loss\_streak}
++ \text{controls}
+$$
+
+(evaluated at both $\leq 30\,\text{s}$ and relative $\leq 15\%$ clock thresholds)
 - **Model 1C (Binary Blunder Sensitivity):** Because $\Delta WP$ is strongly right-skewed (`residual skew = 4.64`, `kurtosis = 30.6`, Q-Q $r = 0.75$; see `fig_mixed_effects_qq.png`), we verified all RQ3 conclusions on binary `is_blunder` ($\Delta WP \ge 0.20$) using **Exchangeable Binomial GEE** (`focal_player_id`) and **player-clustered Logistic Regression** ($\le 30\text{s}$ and $\le 15\%$).
 
 ### Model Fit & Validation Summary (`mixed_effects_diagnostics.csv`)

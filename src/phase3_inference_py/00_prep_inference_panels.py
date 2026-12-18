@@ -174,7 +174,7 @@ def main() -> None:
     args = parser.parse_args()
     processed = args.root / 'data' / 'processed'
     report_tables = args.root / 'reports' / 'tables'
-    default_input = args.root / 'data' / 'interim' / 'moves_nulls_handled.parquet'
+    default_input = args.root / 'data' / 'processed' / 'moves_nulls_handled.parquet'
     moves = load_moves(args.input or default_input)
     summary = descriptive_stats(moves)
     survival = survival_panel(moves)

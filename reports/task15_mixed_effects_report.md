@@ -1,7 +1,7 @@
 # Phase 3 — Task #15 Report: Hierarchical Mixed-Effects Models (RQ1 & RQ3 Defensive Asymmetry)
 
 **Script:** `src/phase3_inference_py/01_mixed_effects.py`  
-**Input:** `data/interim/moves_nulls_handled.parquet` (**418,631** focal moves, **11,832** games, **323** players; 0 nulls)  
+**Input:** `data/processed/moves_nulls_handled.parquet` (**418,631** focal moves, **11,832** games, **323** players; 0 nulls)  
 **Outputs:** `reports/tables/mixed_effects_results.csv`, `reports/tables/mixed_effects_diagnostics.csv`, `reports/figures/fig_defensive_asymmetry_zeitnot.png`, `reports/figures/fig_mixed_effects_qq.png`
 
 ---

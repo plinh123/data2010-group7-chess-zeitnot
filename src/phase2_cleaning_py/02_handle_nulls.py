@@ -39,7 +39,7 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_IN = PROJECT_ROOT / "data" / "interim" / "moves_clean.parquet"
-DEFAULT_OUT = PROJECT_ROOT / "data" / "interim" / "moves_nulls_handled.parquet"
+DEFAULT_OUT = PROJECT_ROOT / "data" / "processed" / "moves_nulls_handled.parquet"
 DEFAULT_AUDIT = PROJECT_ROOT / "reports" / "tables" / "null_handling_audit.csv"
 
 MATE_CP = 10_000.0

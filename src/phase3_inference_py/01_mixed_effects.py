@@ -4,7 +4,7 @@ Phase 3 - Task #15 (Python): Hierarchical Mixed-Effects Models (RQ1 & RQ3 Defens
 
 Fits hierarchical linear mixed-effects models (statsmodels MixedLM) and binary
 blunder sensitivity models (Exchangeable Binomial GEE & player-clustered Logit)
-directly on data/interim/moves_nulls_handled.parquet:
+directly on data/processed/moves_nulls_handled.parquet:
 
   - Model 1A (RQ1): Time Scarcity x Thinking Duration x Tactical Complexity
     (player-grouped MixedLM + game-grouped nested robustness check).
@@ -58,19 +58,13 @@ ZEITNOT_FRAC_CUTOFF = 0.15
 
 
 def resolve_input_path(override: Path | None) -> Path:
-    """Find moves_nulls_handled.parquet in data/interim/ or data/processed/."""
+    """Resolve moves_nulls_handled.parquet in data/processed/ (or explicit override)."""
     if override is not None:
         return override
-    candidates = [
-        PROJECT_ROOT / "data" / "interim" / "moves_nulls_handled.parquet",
-        PROJECT_ROOT / "data" / "processed" / "moves_nulls_handled.parquet",
-    ]
-    for path in candidates:
-        if path.exists():
-            return path
-    raise FileNotFoundError(
-        "Could not locate moves_nulls_handled.parquet in data/interim/ or data/processed/"
-    )
+    default_path = PROJECT_ROOT / "data" / "processed" / "moves_nulls_handled.parquet"
+    if default_path.exists():
+        return default_path
+    raise FileNotFoundError(f"Could not locate {default_path}")
 
 
 def load_math_constants(config_path: Path) -> tuple[float, float]:

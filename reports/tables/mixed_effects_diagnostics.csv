@@ -1,0 +1,33 @@
+section,model_id,group_var,term,n_obs,n_groups,converged,optimizer,var_fixed,var_random_intercept,var_residual,icc,marginal_r2,conditional_r2,log_lik,aic,bic,resid_mean,resid_std,resid_skew,resid_kurtosis,qq_norm_corr,vif,note
+model_fit,Null_player,focal_player_id,,418631,323.0,True,bfgs,0.0,5.063e-05,0.00686799,0.007318,0.0,0.007318,448227.13,-896448.26,-896415.43,0.0,0.082847,4.7815,31.1426,0.702479,,
+model_fit,Null_game,game_id,,418631,11832.0,True,bfgs,0.0,0.00019639,0.00672112,0.02839,0.0,0.02839,448997.28,-897988.55,-897955.72,-0.0,0.081414,4.7756,31.2707,0.71451,,
+model_fit,Model_1A_player,focal_player_id,,418631,323.0,True,bfgs,0.00028267,4.092e-05,0.00660975,0.006153,0.04077,0.046672,456181.64,-912333.29,-912169.12,0.0,0.081274,4.7184,31.3141,0.741639,,
+model_fit,Model_1A_game,game_id,,418631,11832.0,True,bfgs,0.0003005,0.00017998,0.00646638,0.02708,0.043257,0.069166,457133.62,-914237.24,-914073.07,0.0,0.079868,4.7088,31.4023,0.746679,,
+model_fit,Model_1B_player,focal_player_id,,418631,323.0,True,bfgs,0.00031603,6.337e-05,0.00657177,0.009551,0.045464,0.05458,457308.12,-914576.25,-914357.35,-0.0,0.081038,4.6425,30.5895,0.751075,,
+model_fit,Model_1B_game,game_id,,418631,11832.0,True,bfgs,0.00041811,0.00030333,0.00634482,0.045626,0.05917,0.102097,459351.68,-918663.35,-918444.46,-0.0,0.078968,4.5868,30.3553,0.762345,,
+model_fit,Model_1B_rel15_player,focal_player_id,,418631,323.0,True,bfgs,0.00031708,6.525e-05,0.00657135,0.009833,0.045598,0.054982,457317.42,-914594.84,-914375.95,0.0,0.081036,4.6403,30.5626,0.751141,,
+model_fit,Model_1C_gee_player,focal_player_id,,418631,323.0,True,IRLS,,,,0.002614,,,,,,,,,,,,icc column reports GEE Exchangeable within-player correlation alpha
+model_fit,Model_1C_logit_player,focal_player_id,,418631,323.0,True,newton,,,,,0.065318,,-69161.77,138359.54,138556.54,,,,,,,marginal_r2 column reports McFadden pseudo-R2
+model_fit,Model_1C_logit_rel15_player,focal_player_id,,418631,323.0,True,newton,,,,,0.065076,,-69179.65,138395.29,138592.3,,,,,,,marginal_r2 column reports McFadden pseudo-R2 (relative 15% clock cutoff)
+vif_check,Model_1A,,z_log_clock_prev,418631,,True,,,,,,,,,,,,,,,,1.5671,PASS (VIF < 5)
+vif_check,Model_1A,,z_log_time_spent,418631,,True,,,,,,,,,,,,,,,,1.1713,PASS (VIF < 5)
+vif_check,Model_1A,,z_legal_moves,418631,,True,,,,,,,,,,,,,,,,1.2288,PASS (VIF < 5)
+vif_check,Model_1A,,z_player_rating,418631,,True,,,,,,,,,,,,,,,,1.226,PASS (VIF < 5)
+vif_check,Model_1A,,rating_diff,418631,,True,,,,,,,,,,,,,,,,1.2188,PASS (VIF < 5)
+vif_check,Model_1A,,is_rapid,418631,,True,,,,,,,,,,,,,,,,1.3073,PASS (VIF < 5)
+vif_check,Model_1A,,has_increment,418631,,True,,,,,,,,,,,,,,,,1.033,PASS (VIF < 5)
+vif_check,Model_1A,,is_berserk_int,418631,,True,,,,,,,,,,,,,,,,1.2014,PASS (VIF < 5)
+vif_check,Model_1B,,is_zeitnot_30s,418631,,True,,,,,,,,,,,,,,,,1.1738,PASS (VIF < 5)
+vif_check,Model_1B,,posture_defending,418631,,True,,,,,,,,,,,,,,,,1.3127,PASS (VIF < 5)
+vif_check,Model_1B,,posture_initiative,418631,,True,,,,,,,,,,,,,,,,1.2178,PASS (VIF < 5)
+vif_check,Model_1B,,is_black,418631,,True,,,,,,,,,,,,,,,,1.0091,PASS (VIF < 5)
+vif_check,Model_1B,,consecutive_game_count,418631,,True,,,,,,,,,,,,,,,,1.1586,PASS (VIF < 5)
+vif_check,Model_1B,,prior_loss_streak,418631,,True,,,,,,,,,,,,,,,,1.0895,PASS (VIF < 5)
+vif_check,Model_1B,,z_legal_moves,418631,,True,,,,,,,,,,,,,,,,1.2617,PASS (VIF < 5)
+vif_check,Model_1B,,z_log_time_spent,418631,,True,,,,,,,,,,,,,,,,1.222,PASS (VIF < 5)
+vif_check,Model_1B,,z_player_rating,418631,,True,,,,,,,,,,,,,,,,1.1107,PASS (VIF < 5)
+vif_check,Model_1B,,is_rapid,418631,,True,,,,,,,,,,,,,,,,1.0744,PASS (VIF < 5)
+vif_check,Model_1B,,is_berserk_int,418631,,True,,,,,,,,,,,,,,,,1.0554,PASS (VIF < 5)
+vif_check,Model_1B,,tod_morning,418631,,True,,,,,,,,,,,,,,,,1.3111,PASS (VIF < 5)
+vif_check,Model_1B,,tod_evening,418631,,True,,,,,,,,,,,,,,,,1.2956,PASS (VIF < 5)
+vif_check,Model_1B,,tod_night,418631,,True,,,,,,,,,,,,,,,,1.1752,PASS (VIF < 5)

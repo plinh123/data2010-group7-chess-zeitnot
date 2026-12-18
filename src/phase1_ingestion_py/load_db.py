@@ -28,7 +28,7 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 
 def define_schema(metadata: MetaData) -> dict[str, Table]:
-    """Define the 4 normalized 3NF/BCNF tables matching sql/schema.sql."""
+    """Define the 4 normalized 3NF/BCNF tables for chess_zeitnot.db."""
     players = Table(
         "Players",
         metadata,

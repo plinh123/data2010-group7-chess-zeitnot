@@ -24,10 +24,6 @@ data2010-group7-chess-zeitnot/
 │   ├── figures
 │   ├── models
 │   └── tables
-├── sql/
-│   ├── 01_schema_ddl.sql
-│   ├── 02_indexes_constraints.sql
-│   └── 03_analytical_views.sql
 └── src/
     └── phase1_ingestion_py/
         ├── __init__.py

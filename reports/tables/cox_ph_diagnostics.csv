@@ -1,0 +1,33 @@
+section,test,term,statistic,df,p_value,n,events,note
+kaplan_meier,consecutive_game_group,1,44.0,,,7356.0,5335,median plies to first blunder
+kaplan_meier,consecutive_game_group,2-3,46.0,,,2883.0,1983,median plies to first blunder
+kaplan_meier,consecutive_game_group,4+,50.0,,,1593.0,1036,median plies to first blunder
+logrank,consecutive_game_group,multivariate,52.00830255450515,2.0,5.087923744874343e-12,11832.0,8354,multivariate log-rank test across groups
+kaplan_meier,prior_loss_streak_group,0,45.0,,,9906.0,7001,median plies to first blunder
+kaplan_meier,prior_loss_streak_group,1,45.0,,,1468.0,1023,median plies to first blunder
+kaplan_meier,prior_loss_streak_group,2+,48.0,,,458.0,330,median plies to first blunder
+logrank,prior_loss_streak_group,multivariate,0.4825231595349442,2.0,0.7856360930013048,11832.0,8354,multivariate log-rank test across groups
+schoenfeld,time_varying_cox,consecutive_game_count,8.254892427551237,1.0,0.004064231589220095,,8354,scaled Schoenfeld residuals vs rank(time)
+schoenfeld,time_varying_cox,prior_loss_streak,4.446934552477049,1.0,0.034963955254278,,8354,scaled Schoenfeld residuals vs rank(time)
+schoenfeld,time_varying_cox,z_legal_moves,16.640847613294707,1.0,4.516772359391569e-05,,8354,scaled Schoenfeld residuals vs rank(time)
+schoenfeld,time_varying_cox,z_log_clock_prev,1.233765920248333,1.0,0.2666759044258881,,8354,scaled Schoenfeld residuals vs rank(time)
+schoenfeld,time_varying_cox,is_defending,87.58714097901908,1.0,8.064725678841328e-21,,8354,scaled Schoenfeld residuals vs rank(time)
+schoenfeld,time_varying_cox,is_black,0.18660217332358298,1.0,0.6657597744957338,,8354,scaled Schoenfeld residuals vs rank(time)
+schoenfeld,time_varying_cox,z_player_rating,241.28870698979205,1.0,2.0592683781318183e-54,,8354,scaled Schoenfeld residuals vs rank(time)
+schoenfeld,time_varying_cox,is_berserk,13.045901174102857,1.0,0.0003039488723848536,,8354,scaled Schoenfeld residuals vs rank(time)
+schoenfeld,game_level_cox,consecutive_game_count,13.08421185438572,1.0,0.0002977951049217282,,8354,"lifelines proportional_hazard_test, rank(time)"
+schoenfeld,game_level_cox,is_berserk,3.4249613679654893,1.0,0.06421774569075203,,8354,"lifelines proportional_hazard_test, rank(time)"
+schoenfeld,game_level_cox,is_black,0.9225539074149289,1.0,0.3368052919092029,,8354,"lifelines proportional_hazard_test, rank(time)"
+schoenfeld,game_level_cox,prior_loss_streak,3.641942658096026,1.0,0.056341157742954465,,8354,"lifelines proportional_hazard_test, rank(time)"
+schoenfeld,game_level_cox,z_player_rating,58.007746751637164,1.0,2.6108758525239814e-14,,8354,"lifelines proportional_hazard_test, rank(time)"
+model_fit,time_varying_cox,log_partial_likelihood,-68710.66189378733,,,266570.0,8354,
+model_fit,time_varying_cox,partial_AIC,137437.32378757466,,,266570.0,8354,
+model_fit,time_varying_cox,likelihood_ratio_test,1104.640280286112,8.0,3.812355019858941e-233,266570.0,8354,
+model_fit,game_level_cox,log_partial_likelihood,-68948.57861852506,,,11832.0,8354,
+model_fit,game_level_cox,partial_AIC,137907.15723705012,,,11832.0,8354,
+model_fit,game_level_cox,likelihood_ratio_test,630.1855276366987,5.0,6.067903219180351e-134,11832.0,8354,
+model_fit,time_interaction_sensitivity,log_partial_likelihood,-68460.38187918378,,,266570.0,8354,
+model_fit,time_interaction_sensitivity,partial_AIC,136948.76375836757,,,266570.0,8354,
+model_fit,time_interaction_sensitivity,likelihood_ratio_test,1605.2003094932006,14.0,0.0,266570.0,8354,
+model_fit,game_level_cox,concordance_index,0.5992727773403941,,,11832.0,8354,"Harrell C-index, time-fixed covariates"
+model_fit,time_varying_cox,concordance_index,0.6168831095956849,,,266570.0,8354,C-index of the risk score at each event ply vs games still at risk

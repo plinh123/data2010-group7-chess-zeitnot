@@ -73,3 +73,25 @@ data2010-group7-chess-zeitnot/
         ├── 01_pacing_archetypes.py
         └── 02_archetype_resilience.py
 ```
+
+## Regenerate the Track 3 inference panels
+
+From the repository root, run the following with the dependencies in `requirements.txt` installed.
+
+```bash
+python -m src.phase3_inference_py.00_prep_inference_panels
+```
+
+The script reads `data/processed/moves_nulls_handled.parquet` and writes three tables.
+
+| Output | What it contains |
+| --- | --- |
+| `reports/tables/track3_descriptive_stats.csv` | Overall and stratified move, game, and player counts, win-probability loss, and blunder rates. |
+| `data/processed/survival_first_blunder.parquet` | Start–stop intervals for Cox analysis. Each game ends at its first blunder or its last observed focal-player move. |
+| `data/processed/paired_blunder_times.parquet` | Same-player turns immediately before, during, and after eligible blunders for paired timing analysis. Player-level medians repeat across that player's rows. |
+
+To reproduce the tables in a separate output folder, pass both the output root and the input path.
+
+```bash
+python -m src.phase3_inference_py.00_prep_inference_panels --root task16-check --input data/processed/moves_nulls_handled.parquet
+```

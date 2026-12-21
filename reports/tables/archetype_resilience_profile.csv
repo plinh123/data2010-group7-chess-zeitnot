@@ -1,0 +1,6 @@
+row_type,archetype_name,n_players,n_players_with_zeitnot,n_games,n_moves,mean_rating,pct_blitz,pct_increment_moves,pct_moves_zeitnot,mean_delta_wp_overall,mean_delta_wp_normal,mean_delta_wp_zeitnot,delta_wp_degradation,blunder_rate_overall,blunder_rate_normal,blunder_rate_zeitnot,blunder_degradation_delta,pooled_pct_zeitnot,pooled_delta_wp_normal,pooled_delta_wp_zeitnot,pooled_blunder_normal,pooled_blunder_zeitnot,pooled_blunder_degradation
+archetype_summary,Intuitive Blitzers,86.0,78.0,4240.0,148549.0,1906.5,0.8213,0.0432,0.0509,0.03738,0.03738,0.03653,-0.001,0.04432,0.04363,0.05665,0.01268,0.0573,0.03649,0.03455,0.04199,0.05275,0.01076
+archetype_summary,Steady Calculators,132.0,129.0,5632.0,205654.0,1984.8,0.9143,0.0637,0.1049,0.03772,0.03744,0.04199,0.00476,0.04433,0.04256,0.06071,0.01854,0.1249,0.0356,0.03737,0.03935,0.05636,0.01702
+archetype_summary,Time-Trouble Addicts,44.0,44.0,1596.0,52601.0,1761.9,0.7941,0.2743,0.115,0.03942,0.03957,0.03572,-0.00385,0.04744,0.04634,0.04844,0.0021,0.1213,0.03919,0.03844,0.04599,0.05629,0.01029
+kruskal_wallis_H,Kruskal-Wallis H (player-level),,,,,14.9914,7.0793,,48.0125,1.3037,1.126,5.2427,5.9037,1.343,1.2542,4.6334,6.44,,,,,,
+kruskal_wallis_p,Kruskal-Wallis p-value (player-level),,,,,0.00055548,0.029023,,3.7515e-11,0.52107,0.56949,0.072705,0.052243,0.51095,0.53413,0.098599,0.039956,,,,,,

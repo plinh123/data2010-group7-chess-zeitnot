@@ -8,6 +8,7 @@ data2010-group7-chess-zeitnot/
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
+├── run_repro.py
 ├── config/
 │   └── config.yaml
 ├── data/
@@ -19,6 +20,7 @@ data2010-group7-chess-zeitnot/
 │   ├── processed/
 │   │   ├── moves_nulls_handled.parquet
 │   │   ├── paired_blunder_times.parquet
+│   │   ├── player_archetypes.parquet
 │   │   └── survival_first_blunder.parquet
 │   └── raw/
 │       ├── lichess_game.ndjson
@@ -27,15 +29,27 @@ data2010-group7-chess-zeitnot/
 │   └── DATA2010_Group7 (1).pdf
 ├── reports/
 │   ├── figures/
+│   │   ├── fig_archetype_pacing_curves.png
+│   │   ├── fig_archetype_resilience.png
+│   │   ├── fig_blunder_timing_shift.png
+│   │   ├── fig_cox_forest_hr.png
 │   │   ├── fig_defensive_asymmetry_zeitnot.png
+│   │   ├── fig_km_tilt_survival.png
 │   │   └── fig_mixed_effects_qq.png
 │   ├── tables/
+│   │   ├── archetype_resilience_profile.csv
 │   │   ├── cleaning_audit.csv
+│   │   ├── clustering_model_selection.csv
+│   │   ├── cox_ph_diagnostics.csv
+│   │   ├── cox_results.csv
 │   │   ├── mixed_effects_diagnostics.csv
 │   │   ├── mixed_effects_results.csv
 │   │   ├── null_handling_audit.csv
-│   │   └── track3_descriptive_stats.csv
-│   └── task15_mixed_effects_report.md
+│   │   ├── reproducibility_manifest.csv
+│   │   ├── track3_descriptive_stats.csv
+│   │   └── wilcoxon_blunder_timing.csv
+│   ├── task15_mixed_effects_report.md
+│   └── task22_24_track5_report.md
 └── src/
     ├── phase1_ingestion_py/
     │   ├── __init__.py
@@ -48,8 +62,14 @@ data2010-group7-chess-zeitnot/
     │   ├── __init__.py
     │   ├── 01_audit_clean.py
     │   └── 02_handle_nulls.py
-    └── phase3_inference_py/
+    ├── phase3_inference_py/
+    │   ├── __init__.py
+    │   ├── 00_prep_inference_panels.py
+    │   ├── 01_mixed_effects.py
+    │   ├── 02_cox_survival.py
+    │   └── 03_paired_wilcoxon.py
+    └── phase5_clustering_py/
         ├── __init__.py
-        ├── 00_prep_inference_panels.py
-        └── 01_mixed_effects.py
+        ├── 01_pacing_archetypes.py
+        └── 02_archetype_resilience.py
 ```

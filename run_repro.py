@@ -116,7 +116,7 @@ PIPELINE_STEPS: tuple[PipelineStep, ...] = (
             "reports/figures/fig_blunder_timing_shift.png",
         ),
     ),
-    # Phase 4: Supervised ML & SHAP (auto-executed once merged on main)
+    # Phase 4: Supervised ML & Exact TreeSHAP (Tasks #18-#21)
     PipelineStep(
         phase=4,
         task_id="Task #18",
@@ -131,6 +131,7 @@ PIPELINE_STEPS: tuple[PipelineStep, ...] = (
             "reports/tables/rq1_regression_cv_metrics.csv",
             "reports/figures/fig_rq1_model_comparison.png",
             "reports/figures/fig_rq1_time_complexity_surface.png",
+            "outputs/models/xgb_rq1_reg.joblib",
         ),
     ),
     PipelineStep(
@@ -141,6 +142,8 @@ PIPELINE_STEPS: tuple[PipelineStep, ...] = (
             "reports/tables/rq2_classification_cv_metrics.csv",
             "reports/tables/rq2_threshold_tradeoff.csv",
             "reports/figures/fig_rq2_pr_roc_calibration.png",
+            "outputs/models/xgb_rq2_rhythm.joblib",
+            "outputs/models/xgb_rq2_full.joblib",
         ),
     ),
     PipelineStep(
@@ -243,8 +246,14 @@ def run_step(step: PipelineStep, seed: int) -> float:
     """Execute one Python module via sys.executable -m and return elapsed seconds."""
     env = os.environ.copy()
     env["PYTHONHASHSEED"] = str(seed)
-    env.setdefault("OMP_NUM_THREADS", "1")
-    env.setdefault("OPENBLAS_NUM_THREADS", "1")
+    # Allow full OpenMP multithreading for Phase 4 GBDT/TreeSHAP; cap to 1 thread
+    # for Phases 2/3/5 to ensure BLAS determinism and avoid Windows KMeans MKL warnings.
+    if step.phase == 4:
+        env.pop("OMP_NUM_THREADS", None)
+        env.pop("OPENBLAS_NUM_THREADS", None)
+    else:
+        env.setdefault("OMP_NUM_THREADS", "1")
+        env.setdefault("OPENBLAS_NUM_THREADS", "1")
 
     cmd = [sys.executable, "-m", step.module]
     print(f"\n[RUN]  Phase {step.phase} ({step.task_id}): {' '.join(cmd)}", flush=True)

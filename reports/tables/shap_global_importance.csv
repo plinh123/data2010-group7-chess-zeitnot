@@ -1,0 +1,103 @@
+model,shap_unit,rank,feature,display_name,mean_abs_shap,share_pct,mean_shap,std_shap,p95_abs_shap,spearman_r_value_vs_shap
+RQ1_Regression_SetA,delta_wp,1,eval_before_cp,Pre-Move Eval (cp),0.009727,22.783,-1e-06,0.012224,0.023178,0.2587
+RQ1_Regression_SetA,delta_wp,2,burn_rate,Move Burn Rate,0.005877,13.766,-0.000299,0.007639,0.014641,0.9261
+RQ1_Regression_SetA,delta_wp,3,player_rating,Player Elo Rating,0.005499,12.88,-9.7e-05,0.006858,0.013329,-0.9421
+RQ1_Regression_SetA,delta_wp,4,time_spent_sec,Move Think Time (s),0.004568,10.7,5.4e-05,0.005359,0.010458,0.8677
+RQ1_Regression_SetA,delta_wp,5,wp_before,Pre-Move Win Prob,0.003555,8.327,4e-06,0.004673,0.009158,0.2852
+RQ1_Regression_SetA,delta_wp,6,legal_moves_count,Legal Moves (Complexity),0.003212,7.524,-6.4e-05,0.004064,0.008024,0.946
+RQ1_Regression_SetA,delta_wp,7,ply,Game Ply,0.003059,7.166,3.7e-05,0.003879,0.00729,0.9128
+RQ1_Regression_SetA,delta_wp,8,clock_prev_sec,Remaining Clock (s),0.001508,3.533,-0.000106,0.00263,0.004472,-0.7291
+RQ1_Regression_SetA,delta_wp,9,rating_diff,Elo Diff vs Opponent,0.001014,2.375,0.000104,0.001569,0.003649,0.5993
+RQ1_Regression_SetA,delta_wp,10,clock_diff_vs_opp,Clock Diff vs Opponent (s),0.00098,2.295,-1.4e-05,0.001295,0.002534,0.9391
+RQ1_Regression_SetA,delta_wp,11,cum_time_spent_sec,Cumulative Time Used (s),0.000697,1.634,0.000253,0.000909,0.001629,-0.4498
+RQ1_Regression_SetA,delta_wp,12,move_number,Move Number,0.000661,1.549,5.3e-05,0.000858,0.001707,0.869
+RQ1_Regression_SetA,delta_wp,13,increment_eff_sec,Effective Increment (s),0.000625,1.463,-1e-06,0.001225,0.0032,-0.4702
+RQ1_Regression_SetA,delta_wp,14,initial_time_sec,Initial Clock (s),0.000384,0.899,-1e-05,0.000455,0.000784,-0.8214
+RQ1_Regression_SetA,delta_wp,15,clock_frac_before,Clock Fraction Left,0.000346,0.812,1.6e-05,0.000651,0.001114,-0.76
+RQ1_Regression_SetA,delta_wp,16,consecutive_game_count,Session Game #,0.000287,0.672,1.9e-05,0.000455,0.000875,-0.7176
+RQ1_Regression_SetA,delta_wp,17,is_black,Playing Black,0.000179,0.42,2e-05,0.000221,0.000432,0.842
+RQ1_Regression_SetA,delta_wp,18,opp_prev_time_spent_sec,Opp Prior Think Time (s),0.000143,0.334,1e-05,0.00019,0.000314,0.7428
+RQ1_Regression_SetA,delta_wp,19,is_berserk_int,Berserk Flag,0.0001,0.235,1.2e-05,0.000193,0.000487,0.5464
+RQ1_Regression_SetA,delta_wp,20,has_increment,Has Increment,9.3e-05,0.217,-3e-06,0.000189,0.000482,-0.4644
+RQ1_Regression_SetA,delta_wp,21,prior_loss_streak,Prior Loss Streak,6.4e-05,0.15,-6e-06,0.000106,0.000192,0.633
+RQ1_Regression_SetA,delta_wp,22,time_of_day_morning,Time: Morning,3.1e-05,0.073,1e-06,6.6e-05,0.000118,0.7482
+RQ1_Regression_SetA,delta_wp,23,time_of_day_evening,Time: Evening,3e-05,0.07,3e-06,6.1e-05,0.0001,0.6699
+RQ1_Regression_SetA,delta_wp,24,time_of_day_afternoon,Time: Afternoon,2.9e-05,0.067,1e-06,6.9e-05,0.000137,-0.4479
+RQ1_Regression_SetA,delta_wp,25,perf_type_blitz,Format: Blitz,9e-06,0.021,2e-06,3.9e-05,2.3e-05,0.582
+RQ1_Regression_SetA,delta_wp,26,flag_zero_prev_clock_int,Flag Zero Prev Clock Int,9e-06,0.02,-2e-06,0.000139,1.6e-05,0.0424
+RQ1_Regression_SetA,delta_wp,27,time_of_day_night,Time: Night,8e-06,0.018,-0.0,2.3e-05,1.9e-05,-0.4553
+RQ1_Regression_SetA,delta_wp,28,flag_time_negative_int,Flag Time Negative Int,0.0,0.0,0.0,0.0,0.0,
+RQ1_Regression_SetA,delta_wp,29,flag_opp_prev_time_missing_int,Flag Opp Prev Time Missing Int,0.0,0.0,0.0,0.0,0.0,
+RQ1_Regression_SetA,delta_wp,30,perf_type_rapid,Format: Rapid,0.0,0.0,0.0,0.0,0.0,
+RQ2_Blunder_SetB1_Rhythm,log_odds,1,ply,Game Ply,0.201737,17.54,-0.096588,0.346875,1.039237,0.3797
+RQ2_Blunder_SetB1_Rhythm,log_odds,2,cum_time_spent_sec,Cumulative Time Used (s),0.166861,14.508,-0.031448,0.250534,0.680542,0.2565
+RQ2_Blunder_SetB1_Rhythm,log_odds,3,opp_prev_time_spent_sec,Opp Prior Think Time (s),0.096915,8.426,-0.016168,0.114315,0.221566,0.9622
+RQ2_Blunder_SetB1_Rhythm,log_odds,4,rolling_mean_time_5,Rolling Mean Time (5),0.096092,8.355,-0.026743,0.109286,0.196219,0.9438
+RQ2_Blunder_SetB1_Rhythm,log_odds,5,rolling_mean_burn_3,Rolling Mean Burn (3),0.094327,8.201,-0.027185,0.11243,0.218548,0.9662
+RQ2_Blunder_SetB1_Rhythm,log_odds,6,move_number,Move Number,0.076951,6.69,-0.032603,0.125316,0.345584,0.3778
+RQ2_Blunder_SetB1_Rhythm,log_odds,7,clock_diff_vs_opp,Clock Diff vs Opponent (s),0.071602,6.225,-0.001801,0.083344,0.157922,0.9135
+RQ2_Blunder_SetB1_Rhythm,log_odds,8,consecutive_game_count,Session Game #,0.045481,3.954,-0.002365,0.061257,0.130574,-0.8687
+RQ2_Blunder_SetB1_Rhythm,log_odds,9,time_spent_lag3,Think Time (Lag 3),0.042256,3.674,-0.027904,0.109471,0.359575,0.3442
+RQ2_Blunder_SetB1_Rhythm,log_odds,10,clock_prev_sec,Remaining Clock (s),0.040332,3.507,-0.002811,0.056532,0.119675,-0.5361
+RQ2_Blunder_SetB1_Rhythm,log_odds,11,burn_rate_lag1,Burn Rate (Lag 1),0.032872,2.858,-0.010022,0.039421,0.078058,0.9058
+RQ2_Blunder_SetB1_Rhythm,log_odds,12,burn_rate_lag2,Burn Rate (Lag 2),0.024688,2.146,-0.006296,0.038167,0.108642,0.6205
+RQ2_Blunder_SetB1_Rhythm,log_odds,13,burn_rate_lag3,Burn Rate (Lag 3),0.018449,1.604,-0.004073,0.025346,0.057357,0.5016
+RQ2_Blunder_SetB1_Rhythm,log_odds,14,clock_frac_before,Clock Fraction Left,0.018277,1.589,-0.006109,0.025693,0.053133,-0.7237
+RQ2_Blunder_SetB1_Rhythm,log_odds,15,time_spent_lag2,Think Time (Lag 2),0.016662,1.449,-0.007443,0.034956,0.129333,0.49
+RQ2_Blunder_SetB1_Rhythm,log_odds,16,is_berserk_int,Berserk Flag,0.014673,1.276,-0.000637,0.024469,0.064702,0.5464
+RQ2_Blunder_SetB1_Rhythm,log_odds,17,increment_eff_sec,Effective Increment (s),0.013285,1.155,0.000808,0.025189,0.062556,-0.4769
+RQ2_Blunder_SetB1_Rhythm,log_odds,18,time_spent_lag1,Think Time (Lag 1),0.012761,1.109,-0.002671,0.018046,0.042302,0.832
+RQ2_Blunder_SetB1_Rhythm,log_odds,19,rolling_mean_time_3,Rolling Mean Time (3),0.012443,1.082,-0.002621,0.015277,0.029454,0.7373
+RQ2_Blunder_SetB1_Rhythm,log_odds,20,prior_loss_streak,Prior Loss Streak,0.009682,0.842,-0.000836,0.021123,0.021047,0.6452
+RQ2_Blunder_SetB1_Rhythm,log_odds,21,rolling_std_time_3,Rolling Time SD (3),0.008963,0.779,-0.000384,0.01197,0.025264,-0.1858
+RQ2_Blunder_SetB1_Rhythm,log_odds,22,time_of_day_evening,Time: Evening,0.007789,0.677,-4.3e-05,0.010518,0.024586,-0.7014
+RQ2_Blunder_SetB1_Rhythm,log_odds,23,time_trend_lag1_vs_roll3,Think Time Spike (Lag1−Roll3),0.00613,0.533,-0.00095,0.010352,0.023513,0.7134
+RQ2_Blunder_SetB1_Rhythm,log_odds,24,initial_time_sec,Initial Clock (s),0.005752,0.5,-7.4e-05,0.009148,0.019066,-0.7479
+RQ2_Blunder_SetB1_Rhythm,log_odds,25,time_of_day_afternoon,Time: Afternoon,0.005577,0.485,-3.8e-05,0.006667,0.012569,0.7021
+RQ2_Blunder_SetB1_Rhythm,log_odds,26,has_increment,Has Increment,0.003346,0.291,-0.000159,0.00672,0.018394,-0.4798
+RQ2_Blunder_SetB1_Rhythm,log_odds,27,time_of_day_morning,Time: Morning,0.003172,0.276,7.5e-05,0.005096,0.010536,0.7967
+RQ2_Blunder_SetB1_Rhythm,log_odds,28,time_of_day_night,Time: Night,0.002575,0.224,8e-06,0.004549,0.011581,-0.5363
+RQ2_Blunder_SetB1_Rhythm,log_odds,29,perf_type_rapid,Format: Rapid,0.000516,0.045,8.7e-05,0.001132,0.001661,-0.5369
+RQ2_Blunder_SetB1_Rhythm,log_odds,30,flag_zero_prev_clock_int,Flag Zero Prev Clock Int,0.0,0.0,0.0,0.0,0.0,
+RQ2_Blunder_SetB1_Rhythm,log_odds,31,flag_opp_prev_time_missing_int,Flag Opp Prev Time Missing Int,0.0,0.0,0.0,0.0,0.0,
+RQ2_Blunder_SetB1_Rhythm,log_odds,32,perf_type_blitz,Format: Blitz,0.0,0.0,0.0,0.0,0.0,
+RQ2_Blunder_SetB2_Full,log_odds,1,eval_before_cp,Pre-Move Eval (cp),0.812555,28.731,-0.504757,1.262291,3.34601,0.3244
+RQ2_Blunder_SetB2_Full,log_odds,2,prior_blunders_in_game,Prior Blunders in Game,0.317455,11.225,-0.064443,0.333426,0.56427,0.8458
+RQ2_Blunder_SetB2_Full,log_odds,3,wp_before,Pre-Move Win Prob,0.25075,8.866,-0.147151,0.433539,1.156474,0.3486
+RQ2_Blunder_SetB2_Full,log_odds,4,ply,Game Ply,0.242094,8.56,-0.111272,0.376483,0.996788,0.8461
+RQ2_Blunder_SetB2_Full,log_odds,5,player_rating,Player Elo Rating,0.225522,7.974,-0.038396,0.27786,0.568211,-0.9401
+RQ2_Blunder_SetB2_Full,log_odds,6,legal_moves_count,Legal Moves (Complexity),0.157008,5.552,-0.036039,0.203651,0.380324,0.9541
+RQ2_Blunder_SetB2_Full,log_odds,7,rolling_mean_burn_3,Rolling Mean Burn (3),0.125487,4.437,-0.051936,0.14838,0.311967,0.9526
+RQ2_Blunder_SetB2_Full,log_odds,8,cum_time_spent_sec,Cumulative Time Used (s),0.117146,4.142,-0.021898,0.152505,0.35659,0.2742
+RQ2_Blunder_SetB2_Full,log_odds,9,clock_diff_vs_opp,Clock Diff vs Opponent (s),0.052905,1.871,-0.000362,0.06327,0.120071,0.9186
+RQ2_Blunder_SetB2_Full,log_odds,10,rating_diff,Elo Diff vs Opponent,0.052602,1.86,-0.000151,0.084213,0.164561,0.3317
+RQ2_Blunder_SetB2_Full,log_odds,11,opp_prev_time_spent_sec,Opp Prior Think Time (s),0.050228,1.776,-0.015321,0.065203,0.149375,0.9363
+RQ2_Blunder_SetB2_Full,log_odds,12,clock_prev_sec,Remaining Clock (s),0.050071,1.77,-0.012577,0.065502,0.130629,-0.7371
+RQ2_Blunder_SetB2_Full,log_odds,13,rolling_mean_time_5,Rolling Mean Time (5),0.038845,1.374,-0.011005,0.044902,0.089906,0.5766
+RQ2_Blunder_SetB2_Full,log_odds,14,move_number,Move Number,0.034879,1.233,-0.015156,0.055878,0.147421,0.7315
+RQ2_Blunder_SetB2_Full,log_odds,15,time_spent_lag3,Think Time (Lag 3),0.033652,1.19,-0.018941,0.082466,0.260772,-0.2934
+RQ2_Blunder_SetB2_Full,log_odds,16,clock_frac_before,Clock Fraction Left,0.028386,1.004,-0.014932,0.044621,0.124258,-0.6918
+RQ2_Blunder_SetB2_Full,log_odds,17,initial_time_sec,Initial Clock (s),0.027541,0.974,0.003739,0.029666,0.048809,-0.8105
+RQ2_Blunder_SetB2_Full,log_odds,18,consecutive_game_count,Session Game #,0.023178,0.82,-0.001597,0.034099,0.073312,-0.8613
+RQ2_Blunder_SetB2_Full,log_odds,19,is_black,Playing Black,0.02084,0.737,-0.000566,0.023159,0.038366,0.8654
+RQ2_Blunder_SetB2_Full,log_odds,20,increment_eff_sec,Effective Increment (s),0.019847,0.702,0.001143,0.035607,0.10415,-0.4795
+RQ2_Blunder_SetB2_Full,log_odds,21,rolling_std_time_3,Rolling Time SD (3),0.01974,0.698,-0.004933,0.027077,0.060196,0.5722
+RQ2_Blunder_SetB2_Full,log_odds,22,burn_rate_lag2,Burn Rate (Lag 2),0.019344,0.684,-0.007432,0.04019,0.147597,-0.2162
+RQ2_Blunder_SetB2_Full,log_odds,23,time_spent_lag2,Think Time (Lag 2),0.01883,0.666,-0.011077,0.05089,0.195706,-0.1279
+RQ2_Blunder_SetB2_Full,log_odds,24,burn_rate_lag3,Burn Rate (Lag 3),0.015623,0.552,-0.003762,0.024315,0.059107,-0.3531
+RQ2_Blunder_SetB2_Full,log_odds,25,burn_rate_lag1,Burn Rate (Lag 1),0.013524,0.478,-0.003462,0.018052,0.038285,0.5551
+RQ2_Blunder_SetB2_Full,log_odds,26,rolling_mean_time_3,Rolling Mean Time (3),0.01098,0.388,0.00546,0.016001,0.042863,-0.2031
+RQ2_Blunder_SetB2_Full,log_odds,27,time_trend_lag1_vs_roll3,Think Time Spike (Lag1−Roll3),0.010701,0.378,-0.002711,0.016688,0.039473,0.853
+RQ2_Blunder_SetB2_Full,log_odds,28,is_berserk_int,Berserk Flag,0.008437,0.298,-0.00073,0.013133,0.034885,0.5464
+RQ2_Blunder_SetB2_Full,log_odds,29,time_spent_lag1,Think Time (Lag 1),0.008382,0.296,-0.002988,0.015057,0.024257,0.0562
+RQ2_Blunder_SetB2_Full,log_odds,30,prior_loss_streak,Prior Loss Streak,0.006077,0.215,0.000138,0.010321,0.019735,0.6435
+RQ2_Blunder_SetB2_Full,log_odds,31,time_of_day_night,Time: Night,0.003669,0.13,1.7e-05,0.00639,0.016496,-0.5362
+RQ2_Blunder_SetB2_Full,log_odds,32,time_of_day_afternoon,Time: Afternoon,0.00297,0.105,2.8e-05,0.004631,0.009765,-0.6674
+RQ2_Blunder_SetB2_Full,log_odds,33,has_increment,Has Increment,0.002247,0.079,0.0001,0.004242,0.011066,-0.4784
+RQ2_Blunder_SetB2_Full,log_odds,34,perf_type_blitz,Format: Blitz,0.002224,0.079,-8e-06,0.004184,0.006401,-0.5801
+RQ2_Blunder_SetB2_Full,log_odds,35,time_of_day_evening,Time: Evening,0.001967,0.07,0.000202,0.003063,0.007057,0.6956
+RQ2_Blunder_SetB2_Full,log_odds,36,time_of_day_morning,Time: Morning,0.001949,0.069,4.7e-05,0.003264,0.006997,0.6795
+RQ2_Blunder_SetB2_Full,log_odds,37,perf_type_rapid,Format: Rapid,0.000488,0.017,-1.5e-05,0.001108,0.00171,0.4004
+RQ2_Blunder_SetB2_Full,log_odds,38,flag_opp_prev_time_missing_int,Flag Opp Prev Time Missing Int,0.0,0.0,0.0,0.0,0.0,
+RQ2_Blunder_SetB2_Full,log_odds,39,flag_zero_prev_clock_int,Flag Zero Prev Clock Int,0.0,0.0,0.0,0.0,0.0,
+RQ2_Blunder_SetB2_Full,log_odds,40,is_defending,Defending (≤ −100 cp),0.0,0.0,0.0,0.0,0.0,

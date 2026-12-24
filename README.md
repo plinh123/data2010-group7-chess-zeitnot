@@ -74,27 +74,24 @@ data2010-group7-chess-zeitnot/
 │   │   ├── fig_shap_interaction_clock_complexity.png
 │   │   ├── fig_shap_panic_clock_curve.png
 │   │   └── fig_shap_summary_rq1_rq2.png
-│   ├── tables/
-│   │   ├── archetype_resilience_profile.csv
-│   │   ├── cleaning_audit.csv
-│   │   ├── clustering_model_selection.csv
-│   │   ├── cox_ph_diagnostics.csv
-│   │   ├── cox_results.csv
-│   │   ├── mixed_effects_diagnostics.csv
-│   │   ├── mixed_effects_results.csv
-│   │   ├── ml_feature_schema.csv
-│   │   ├── null_handling_audit.csv
-│   │   ├── panic_clock_thresholds.csv
-│   │   ├── reproducibility_manifest.csv
-│   │   ├── rq1_regression_cv_metrics.csv
-│   │   ├── rq2_classification_cv_metrics.csv
-│   │   ├── rq2_threshold_tradeoff.csv
-│   │   ├── shap_global_importance.csv
-│   │   ├── track3_descriptive_stats.csv
-│   │   └── wilcoxon_blunder_timing.csv
-│   ├── task15_mixed_effects_report.md
-│   ├── task18_21_track4_report.md
-│   └── task22_24_track5_report.md
+│   └── tables/
+│      ├── archetype_resilience_profile.csv
+│      ├── cleaning_audit.csv
+│      ├── clustering_model_selection.csv
+│      ├── cox_ph_diagnostics.csv
+│      ├── cox_results.csv
+│      ├── mixed_effects_diagnostics.csv
+│      ├── mixed_effects_results.csv
+│      ├── ml_feature_schema.csv
+│      ├── null_handling_audit.csv
+│      ├── panic_clock_thresholds.csv
+│      ├── reproducibility_manifest.csv
+│      ├── rq1_regression_cv_metrics.csv
+│      ├── rq2_classification_cv_metrics.csv
+│      ├── rq2_threshold_tradeoff.csv
+│      ├── shap_global_importance.csv
+│      ├── track3_descriptive_stats.csv
+│      └── wilcoxon_blunder_timing.csv
 └── src/
     ├── phase1_ingestion_py/
     │   ├── __init__.py

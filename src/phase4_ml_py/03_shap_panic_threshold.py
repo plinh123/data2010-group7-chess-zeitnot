@@ -889,7 +889,7 @@ def main() -> None:
     print(f"Saved global importance: {OUT_GLOBAL_CSV} ({len(imp_df)} rows)")
     for m_lbl in ("RQ1_Regression_SetA", "RQ2_Blunder_SetB1_Rhythm", "RQ2_Blunder_SetB2_Full"):
         top5 = imp_df[imp_df["model"] == m_lbl].head(6)
-        print(f"\nTop 6 TreeSHAP features — {m_lbl}:")
+        print(f"\nTop 6 TreeSHAP features - {m_lbl}:")
         print(top5[["rank", "feature", "mean_abs_shap", "share_pct", "spearman_r_value_vs_shap"]].to_string(index=False))
 
     # 2. Combined Clock Pressure SHAP (clock_prev_sec + clock_frac_before)

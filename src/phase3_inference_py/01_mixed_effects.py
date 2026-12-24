@@ -610,7 +610,7 @@ def main() -> None:
     )
 
     # 1A. RQ1 MixedLM (player-grouped primary + game-grouped robustness)
-    print("Fitting Model 1A (RQ1 Time x Thinking x Complexity) — player & game grouped...")
+    print("Fitting Model 1A (RQ1 Time x Thinking x Complexity) - player & game grouped...")
     res_1a_p, opt_1ap = fit_mixedlm_robust(formula_1a, df, "focal_player_id")
     result_tables.append(extract_mixedlm_table(res_1a_p, "Model_1A_player", "RQ1", "focal_player_id"))
     diag_rows.append(
@@ -624,7 +624,7 @@ def main() -> None:
     )
 
     # 1B. RQ3 MixedLM (player-grouped primary + game-grouped check + relative 15% sensitivity)
-    print("Fitting Model 1B (RQ3 Defense & Tilt) — player, game & relative-15% checks...")
+    print("Fitting Model 1B (RQ3 Defense & Tilt) - player, game & relative-15% checks...")
     res_1b_p, opt_1bp = fit_mixedlm_robust(formula_1b_30s, df, "focal_player_id")
     result_tables.append(extract_mixedlm_table(res_1b_p, "Model_1B_player", "RQ3", "focal_player_id"))
     diag_rows.append(

@@ -13,14 +13,9 @@ venv/
 .Rhistory
 .RData
 .Rproj.user/
-
-# Model binaries
-outputs/models/*.joblib
-outputs/models/*.pkl
-outputs/models/*.rds
 renv/library/
 
-# Model binaries
+# Serialized model binaries (regenerated deterministically by Phase 4 / run_repro.py)
 outputs/models/*.joblib
 outputs/models/*.pkl
 outputs/models/*.rds

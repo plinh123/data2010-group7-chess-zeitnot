@@ -5,7 +5,7 @@
   <div class="meta-line">Repository: <a href="https://github.com/plinh123/data2010-group7-chess-zeitnot">github.com/plinh123/data2010-group7-chess-zeitnot</a> &nbsp;|&nbsp; December 2026</div>
 </div>
 
-**Abstract.** Human decision-making degrades non-linearly when time becomes scarce, forcing a shift from deliberate calculation (System 2) to rapid pattern intuition (System 1). Using **418,631** Stockfish-evaluated chess moves across **323** stratified Lichess players, we integrate hierarchical statistical inference, leakage-free gradient boosted machines, exact TreeSHAP explainability, and unsupervised pacing clustering to answer four research questions (RQ1 to RQ4). We show that severe time trouble (Zeitnot, $\le 30\text{s}$) multiplies catastrophic blunder odds by **5.60$\times$** on equal boards; that pre-move gradient boosted models achieve **0.819** ROC-AUC (**3.80$\times$** PR-AUC lift); that exact TreeSHAP changepoints uncover a proportional **10-12%** relative-clock panic law (**23s** in 3+0, **36s** in 5+0, **60s** in 10+0); and that players separate into three pacing archetypes where Intuitive Blitzers stay most resilient while Steady Calculators suffer the sharpest Zeitnot collapse (**+1.85 pp**).
+**Abstract.** Human decision-making degrades non-linearly when time becomes scarce, forcing a shift from deliberate calculation (System 2) to rapid pattern intuition (System 1). Using **418,631** Stockfish-evaluated chess moves across **323** stratified Lichess players, we integrate hierarchical statistical inference, leakage-free gradient boosted machines, exact TreeSHAP explainability, and unsupervised pacing clustering to answer four research questions (RQ1 to RQ4). We show that severe time trouble (Zeitnot, $\le 30\text{s}$) multiplies catastrophic blunder odds by **5.60$\times$** on equal boards; that pre-move gradient boosted models achieve **0.819** ROC-AUC (**3.79$\times$** PR-AUC lift); that exact TreeSHAP changepoints uncover a proportional **8-12%** relative-clock panic law (**22s** in 3+0, **33s** in 5+0, **49s** in 10+0); and that players separate into three pacing archetypes where Intuitive Blitzers stay most resilient while Steady Calculators suffer the sharpest Zeitnot collapse (**+1.85 pp**).
 
 ## 1. Introduction, Dataset, and Mathematical Formulation
 
@@ -81,12 +81,12 @@ Variance decomposition confirms roughly **4$\times$** stronger clustering at the
 | MixedLM 1A Term | $\hat{\beta}$ | $z$ | $p$ | ML Model (Set A) | OOF RMSE | OOF $R^2$ | Tail MAE | $\Delta$RMSE |
 | :--- | ---: | ---: | ---: | :--- | ---: | ---: | ---: | ---: |
 | $z_{\log(\text{clock})}$ | $-0.00879$ | $-46.4$ | $<10^{-300}$ | Dummy (Mean) | 0.08315 | 0.0000 | 0.1989 | 0.00% |
-| $z_{\log(\text{time spent})}$ | $+0.01329$ | $+91.6$ | $<10^{-300}$ | Ridge (Linear) | 0.08141 | 0.0414 | 0.1895 | +2.09% |
-| $z_{\text{legal moves}}$ | $+0.00777$ | $+53.5$ | $<10^{-300}$ | LightGBM | 0.07910 | 0.0951 | 0.1756 | +4.87% |
-| $z_{\log C} \times z_L$ | $-0.00189$ | $-13.3$ | $2.2\times 10^{-40}$ | XGBoost | **0.07902** | **0.0968** | **0.1743** | **+4.96%** |
+| $z_{\log(\text{time spent})}$ | $+0.01329$ | $+91.6$ | $<10^{-300}$ | Ridge (Linear) | 0.08141 | 0.0413 | 0.1895 | +2.09% |
+| $z_{\text{legal moves}}$ | $+0.00777$ | $+53.5$ | $<10^{-300}$ | LightGBM | 0.07904 | 0.0964 | 0.1742 | +4.94% |
+| $z_{\log C} \times z_L$ | $-0.00189$ | $-13.3$ | $2.2\times 10^{-40}$ | XGBoost | **0.07901** | **0.0970** | **0.1736** | **+4.98%** |
 | $z_{\log C} \times z_{\log T} \times z_L$ | $-0.00068$ | $-5.6$ | $2.3\times 10^{-8}$ | MixedLM Fit | Marg. $R^2$ | 4.08% | Max VIF | 1.57 |
 
-In supervised prediction, XGBoost outperforms all baselines across every Elo tier and time control (Table 2), explaining **2.34$\times$** more variance than linear Ridge ($R^2$ = **0.0968**) and cutting high-error Tail MAE by **12.35%**. Figure 1 shows predicted error remaining low on simple boards with abundant clock, yet tripling past **0.095** when low clock collides with dense tactical branching. Exact TreeSHAP interactions (Figure A1c) confirm a clean sign flip under Zeitnot: high-complexity boards incur a sharp interaction penalty, while simple positions remain buffered against time scarcity.
+In supervised prediction, XGBoost outperforms all baselines across every Elo tier and time control (Table 2), explaining **2.35$\times$** more variance than linear Ridge ($R^2$ = **0.0970**) and cutting high-error Tail MAE by **12.73%**. Figure 1 shows predicted error remaining low on simple boards with abundant clock, yet tripling past **0.095** when low clock collides with dense tactical branching. Exact TreeSHAP interactions (Figure A1c) confirm a clean sign flip under Zeitnot: high-complexity boards incur a sharp interaction penalty, while simple positions remain buffered against time scarcity.
 
 <figure class="fig-single">
   <img src="reports/figures/fig_rq1_time_complexity_surface.png" style="width: 100%; max-height: 7.4cm;" alt="RQ1 2D PDP Surfaces">
@@ -94,7 +94,7 @@ In supervised prediction, XGBoost outperforms all baselines across every Elo tie
 </figure>
 
 ### 2.3 Discussion and Limitations (RQ1)
-The positive thinking-time slope (Table 2 and Figure 1B) does not mean deliberation causes error. Instead, it reflects position-difficulty confounding (Cognitive Freeze), because players spend longest on hidden tactical traps where blunder risk is inherently high, yet fail when the clock truncates calculation. Furthermore, XGBoost's **2.34$\times$** $R^2$ advantage over Ridge proves breakdown follows sharp non-linear thresholds, directly motivating RQ2.
+The positive thinking-time slope (Table 2 and Figure 1B) does not mean deliberation causes error. Instead, it reflects position-difficulty confounding (Cognitive Freeze), because players spend longest on hidden tactical traps where blunder risk is inherently high, yet fail when the clock truncates calculation. Furthermore, XGBoost's **2.35$\times$** $R^2$ advantage over Ridge proves breakdown follows sharp non-linear thresholds, directly motivating RQ2.
 
 ## 3. RQ2: Pre-Move Blunder Early-Warning & Critical Panic Clock
 
@@ -119,31 +119,31 @@ shap_vals = booster.predict(xgb.DMatrix(X_proc), pred_contribs=True)[:, :-1]
 phi_clock = shap_vals[:, idx("clock_prev_sec")] + shap_vals[:, idx("clock_frac_before")]
 ```
 
-Table 3 and Figure 2 reveal two decisive insights. First, even without seeing the chessboard (Set B1), native `XGBoost_LogLoss` lifts blunder detection **1.58$\times$** over baseline from pure thinking rhythm alone. Second, adding pre-move board context (Set B2) lifts XGBoost to **0.819** ROC-AUC and **3.80$\times$** PR-AUC lift with near-perfect probability calibration (ECE = **0.0014**), capturing **39.6%** of all blunders in the top 10% alerts and **61.2%** at 20% alerts (full model comparison in Table 3).
+Table 3 and Figure 2 reveal two decisive insights. First, even without seeing the chessboard (Set B1), native `XGBoost_LogLoss` lifts blunder detection **1.58$\times$** over baseline from pure thinking rhythm alone. Second, adding pre-move board context (Set B2) lifts XGBoost to **0.819** ROC-AUC and **3.79$\times$** PR-AUC lift with near-perfect probability calibration (ECE = **0.0015**), capturing **39.6%** of all blunders in the top 10% alerts and **61.4%** at 20% alerts (full model comparison in Table 3).
 
 <div class="table-caption"><strong>Table 3:</strong> RQ2 5-Fold StratifiedGroupKFold Ablation (Left) and Empirical TreeSHAP Panic Thresholds (Right).</div>
 
 | Set | Model | PR-AUC | ROC | Brier | Rec@10% | Stratum (RQ2 Full) | $c^*$ (95% CI) | Clk% | Ratio |
 | :--- | :--- | ---: | ---: | ---: | ---: | :--- | :--- | ---: | ---: |
-| B1 | Dummy Prior | 0.0422 | 0.495 | 0.0410 | 9.3% | Overall Pooled | **23s** [23-23] | 12% | 11.3$\times$ |
-| B1 | LogReg Cal | 0.0629 | 0.635 | 0.0408 | 17.0% | TC 3+0 (180s) | 23s [22-23] | 12% | 10.3$\times$ |
-| B1 | XGB LogLoss | **0.0677** | **0.656** | **0.0405** | **18.1%** | TC 3+2 (180s+2s) | 24s [22-25] | 13% | 12.0$\times$ |
-| B2 | LogReg Cal | 0.0996 | 0.725 | 0.0399 | 27.5% | TC 5+0 (300s) | **36s** [35-38] | 12% | 27.5$\times$ |
-| B2 | LightGBM Cal | 0.1238 | 0.791 | 0.0390 | 32.6% | TC 10+0 (600s) | **60s** [39-68] | 10% | 64.9$\times$ |
-| B2 | XGB LogLoss | **0.1626** | **0.819** | **0.0381** | **39.6%** | Elo 1300 / 2200+ | 27s / 23s | 12% / 12% | 13.0$\times$ / 10.2$\times$ |
+| B1 | Dummy Prior | 0.0428 | 0.500 | 0.0410 | 9.9% | Overall Pooled | **22s** [22-23] | 12% | 10.7$\times$ |
+| B1 | LogReg Cal | 0.0630 | 0.637 | 0.0408 | 16.8% | TC 3+0 (180s) | 22s [21-22] | 12% | 10.0$\times$ |
+| B1 | XGB LogLoss | **0.0678** | **0.656** | **0.0405** | **18.3%** | TC 3+2 (180s+2s) | 23s [22-26] | 14% | 9.8$\times$ |
+| B2 | LogReg Cal | 0.1002 | 0.726 | 0.0399 | 27.5% | TC 5+0 (300s) | **33s** [32-34] | 11% | 20.8$\times$ |
+| B2 | LightGBM Cal | 0.1225 | 0.790 | 0.0390 | 32.4% | TC 10+0 (600s) | **49s** [36-61] | 8% | 341.5$\times$ |
+| B2 | XGB LogLoss | **0.1622** | **0.819** | **0.0381** | **39.6%** | Elo 1300 / 2200+ | 24s / 23s | 10% / 12% | 10.2$\times$ / 9.7$\times$ |
 
 <figure class="fig-single">
   <img src="reports/figures/fig_rq2_pr_roc_calibration.png" style="width: 100%; max-height: 6.2cm;" alt="RQ2 PR ROC Calibration">
-  <figcaption><strong>Figure 2:</strong> RQ2 Pre-Move Blunder Early-Warning: (A) Precision-Recall vs. 4.28% base rate; (B) ROC curves (XGBoost Set B2 0.819 vs. Logistic 0.725); (C) 12-bin calibration reliability curves (ECE $= 0.0010$ to $0.0014$).</figcaption>
+  <figcaption><strong>Figure 2:</strong> RQ2 Pre-Move Blunder Early-Warning: (A) Precision-Recall vs. 4.28% base rate; (B) ROC curves (XGBoost Set B2 0.819 vs. Logistic 0.726); (C) 12-bin calibration reliability curves (ECE $= 0.0009$ to $0.0015$).</figcaption>
 </figure>
 
 <figure class="fig-single">
   <img src="reports/figures/fig_shap_panic_clock_curve.png" style="max-height: 9.2cm;" alt="TreeSHAP Panic Clock Curves">
-  <figcaption><strong>Figure 3:</strong> Empirical Critical Panic Clock Discovery (Exact TreeSHAP, $N=50{,}000$): (A-B) Overall 1-knot changepoint at $c^* = 23\text{s}$ (12% clock, cutting binned SSE by 88.5%/78.8% vs. linear); (C) proportional scaling across formats ($23\text{s}$ in 3+0, $36\text{s}$ in 5+0, $60\text{s}$ in 10+0); (D) earlier panic onset in 1300-1599 ($27\text{s}$) vs. 2200+ ($23\text{s}$).</figcaption>
+  <figcaption><strong>Figure 3:</strong> Empirical Critical Panic Clock Discovery (Exact TreeSHAP, $N=50{,}000$): (A-B) Overall 1-knot changepoint at $c^* = 22\text{s}$ (12% clock, cutting binned SSE by 86.8%/75.4% vs. linear); (C) proportional scaling across formats ($22\text{s}$ in 3+0, $33\text{s}$ in 5+0, $49\text{s}$ in 10+0); (D) earlier panic onset in 1300-1599 ($24\text{s}$) vs. 2200+ ($23\text{s}$).</figcaption>
 </figure>
 
 ### 3.3 Discussion and Limitations (RQ2)
-Set B2 beats linear Logistic Regression sharply (Table 3) because blunder risk peaks non-linearly on balanced boards, compounded by cascading `prior_blunders_in_game` and recent burn-rate momentum (Figure A1d). Crucially, Figure 3C proves panic is not a fixed 30-second rule, but a proportional **10-12%** relative-clock law (**23s** in 3+0, **36s** in 5+0, **60s** in 10+0), while lower-rated amateurs crack **4 seconds** earlier than masters. Because Set B2 uses Stockfish evaluation (unavailable during live play), Set B1 provides the engine-free deployable floor while Set B2 powers post-game coaching and broadcast analytics.
+Set B2 beats linear Logistic Regression sharply (Table 3) because blunder risk peaks non-linearly on balanced boards, compounded by cascading `prior_blunders_in_game` and recent burn-rate momentum (Figure A1d). Crucially, Figure 3C proves panic is not a fixed 30-second rule, but a proportional **8-12%** relative-clock law (**22s** in 3+0, **33s** in 5+0, **49s** in 10+0), while lower-rated amateurs crack **1 second** earlier than masters. Because Set B2 uses Stockfish evaluation (unavailable during live play), Set B1 provides the engine-free deployable floor while Set B2 powers post-game coaching and broadcast analytics.
 
 ## 4. RQ3: Cognitive Fatigue (Tilt), Defensive Asymmetry & Blunder Timing
 
@@ -258,8 +258,8 @@ Intuitive Blitzers (**61.5%** of clock spent by Move 40) emerge as the most prac
 
 Synthesizing all five tracks yields a unified empirical model of bounded rationality under time pressure:
 
-1. Non-Linear Time-Complexity Collapse (RQ1): Time scarcity and tactical branching amplify one another sharply, enabling gradient boosted trees to more than double linear $R^2$ (**2.34$\times$** gain).
-2. Proportional Panic Law & Early Warning (RQ2): Human panic scales proportionally at **10-12%** remaining clock (**23s** in 3+0, **36s** in 5+0, **60s** in 10+0), while pre-move XGBoost achieves **0.819** ROC-AUC (**3.80$\times$** PR-AUC lift), catching **39.6%** of blunders in the top 10% alerts.
+1. Non-Linear Time-Complexity Collapse (RQ1): Time scarcity and tactical branching amplify one another sharply, enabling gradient boosted trees to more than double linear $R^2$ (**2.35$\times$** gain).
+2. Proportional Panic Law & Early Warning (RQ2): Human panic scales proportionally at **8-12%** remaining clock (**22s** in 3+0, **33s** in 5+0, **49s** in 10+0), while pre-move XGBoost achieves **0.819** ROC-AUC (**3.79$\times$** PR-AUC lift), catching **39.6%** of blunders in the top 10% alerts.
 3. Floor Compression, Acute Tilt & Cognitive Freeze (RQ3): Zeitnot multiplies blunder odds **5.60$\times$** on equal boards symmetrically across colors, consecutive losses add **+5%** blunder odds per loss while session length reflects warm-up selection, and players pause **+1.0s** longer on blunder moves before rushing afterward.
 4. System 2 Fragility vs. Pacing Resilience (RQ4): Three robust archetypes emerge; Intuitive Blitzers stay resilient by conserving clock, while high-Elo Steady Calculators crash hardest when forced into Zeitnot (**+1.85 pp**).
 

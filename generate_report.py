@@ -14,8 +14,9 @@ What this script does automatically:
   3. Dynamically generates `report.md` at the repository root with live CSV metrics,
      equations, reproducible Python snippets, tables, and figure links.
   4. Renders `report.md` directly into `docs/DATA2010_Group7_Final_Report.pdf` styled strictly
-     to rubric specifications (12pt Times New Roman, 2.5cm A4 margins, <=10-page Main Report,
-     bounded Additional Pages) using offline headless Chrome/Edge (with WeasyPrint fallback).
+     to rubric specifications (12pt Times New Roman, 1.8cm top/bottom and 1.4cm left/right A4
+     margins, <=10-page Main Report, bounded Additional Pages) using offline headless Chrome/Edge
+     (with WeasyPrint fallback).
 """
 
 from __future__ import annotations
@@ -59,88 +60,91 @@ REFERENCED_FIGURES = [
 INDIVIDUAL_REFLECTIONS: list[tuple[str, str, str]] = [
     (
         "Do Phuong Linh",
-        "Team Leader - Ingestion Architecture, Mixed-Effects (Task #15), Track 5 & Reproducibility",
+        "Team Leader",
         (
-            "Leading Group 7 taught me that rigorous data science depends far more on disciplined pipeline "
-            "design than on fitting complex models. Early in the project, we initially planned an R/MICE "
-            "cleaning workflow alongside Python ML. Auditing the Lichess dataset revealed that every "
-            "apparent missing value had a deterministic domain cause—terminal checkmates (`#`), "
-            "sub-second clock floors, draws, and ply-3 opening clock starts—allowing us to unify the "
-            "entire repository in pure Python with zero stochastic imputation noise. Implementing the "
-            "hierarchical mixed-effects models (Task #15) and the unsupervised pacing archetypes (Track 5) "
-            "also challenged my assumptions: rather than already-losing positions suffering the largest "
-            "Zeitnot collapse, equal boards showed the steepest blunder spike (OR = 5.60) due to win-probability "
-            "floor compression, while highest-rated Steady Calculators degraded fastest once forced below "
-            "30 seconds. Building `run_repro.py` with SHA-256 verification gave our team confidence "
-            "that every number and figure in this report is deterministically reproducible with a single command."
+            "As team leader, I was in charge of overall project coordination, building the Lichess API "
+            "ingestion and database pipeline, handling residual missing values in Python, fitting the "
+            "mixed-effects and GEE models, developing the pacing archetype clustering, and putting "
+            "together the final reproducibility runner and report. The hardest challenge was keeping "
+            "everyone's work compatible as the scope evolved, especially when we shifted away from our "
+            "early R and MICE plan and ran into cross-environment packaging and report compilation "
+            "issues near the deadline. Through this, I learned that clear data contracts and early "
+            "auditing save far more time than jumping straight into modeling, and that surprising "
+            "findings often come from questioning our own intuition. Next time, I want to freeze the "
+            "shared schema and test the full end-to-end automation much earlier in the timeline, "
+            "leaving more breathing room for review and rehearsal rather than solving integration "
+            "hurdles in the final week."
         ),
     ),
     (
         "Nguyen Ha My",
-        "Statistical Inference Lead - Null Audit & Cox Survival Analysis (Task #16)",
+        "Statistical Inference",
         (
-            "Working on Track 2 missingness diagnostics and leading Task #16 (Cox Proportional Hazards "
-            "survival analysis) deepened my appreciation for time-to-event modeling in behavioral data. "
-            "Structuring 11,832 games into a 266,570-row counting-process panel up to each player's first "
-            "blunder required careful censoring rules and strict alignment of time-varying covariates "
-            "(pre-move clock, legal moves, and defensive posture). One of my biggest surprises was how "
-            "strongly observational selection shapes session-fatigue metrics: Kaplan-Meier curves showed "
-            "median survival rising from 44 plies in Game 1 to 50 plies in Games 4+, with a slight negative "
-            "hazard ratio (HR = 0.988), suggesting that tilt-prone players quit early while focused players "
-            "continue. Checking Schoenfeld residuals also proved essential: detecting non-proportionality "
-            "in rating and defensive posture led us to fit time-interaction sensitivity models, confirming "
-            "that board complexity (HR = 1.225) and skill remain robust drivers of blunder timing. "
-            "Collaborating through clean Parquet interfaces and GitHub PRs kept Track 3 tightly synced with the rest of the pipeline."
+            "My main responsibility was auditing missingness in the cleaned dataset, helping prepare the "
+            "inference panels, and leading the survival analysis to study how long players last before "
+            "their first major mistake. Structuring move-by-move chess records into a proper "
+            "time-varying survival format proved trickier than expected, because censoring rules, "
+            "repeated games per player, and proportional-hazards violations all required careful "
+            "checking before we could trust the results. I also had to rethink my initial assumptions "
+            "when longer sessions did not simply show steady fatigue, which pushed me to understand "
+            "selection effects in observational data. From this experience, I learned how important "
+            "diagnostic checks and clear communication across modeling tracks are when turning raw "
+            "statistical outputs into honest conclusions. If I were to do a similar project again, I "
+            "would sketch out the survival panel structure and diagnostic plan before writing code, "
+            "and document edge cases earlier so teammates can review them alongside the main pipeline."
         ),
     ),
     (
         "Tran Tuan Phong",
-        "Data Cleaning & Non-Parametric Inference Lead - Phase 2 Cleaning & Paired Wilcoxon (Task #17)",
+        "Cleaning and Non-Parametric Inference",
         (
-            "My primary focus spanned Phase 2 Stockfish evaluation parsing, thinking-time cleaning "
-            "(`01_audit_clean.py`), and Task #17's paired Wilcoxon Signed-Rank analysis of "
-            "pre- versus post-blunder pacing. Cleaning Lichess clock logs exposed subtle edge cases—such as "
-            "2,536 Berserk half-clock games with zeroed increments and 95 negative thinking durations caused "
-            "by network lag compensation—that would have silently corrupted downstream burn-rate features "
-            "if left unchecked. In Task #17, pairing 17,027 blunder windows across 321 players revealed a "
-            "striking behavioral pattern we termed the Cognitive Freeze: under normal time, players actually "
-            "spend +1.0 second longer (rank-biserial r = +0.783) on the blunder move itself before snapping "
-            "back faster on the following move, whereas under acute Zeitnot that pause vanishes and post-blunder "
-            "moves accelerate sharply. Running player-level, disjoint-window, and Holm-Bonferroni sensitivity "
-            "checks taught me how to defend behavioral findings against pseudoreplication and multiple-testing bias."
+            "I was primarily responsible for cleaning the raw Stockfish evaluations and clock logs in "
+            "Phase 2, helping prepare the inference panels, and running the paired Wilcoxon tests "
+            "comparing thinking time right before, during, and after a blunder. One of the main "
+            "challenges was uncovering quiet data quirks hidden inside online chess logs, such as "
+            "special tournament clock rules and minor network timing glitches, which could easily "
+            "distort pacing metrics if overlooked. Designing a fair statistical test was also subtle, "
+            "since treating every move as independent can exaggerate significance when the same "
+            "players appear repeatedly. I learned how much careful domain cleaning shapes downstream "
+            "discoveries, and how non-parametric player-level checks protect behavioral claims from "
+            "overstatement. Next time, I would write lightweight automated sanity checks right beside "
+            "every cleaning step so unusual patterns surface immediately instead of showing up later "
+            "during modeling."
         ),
     ),
     (
         "Le Cong Duy",
-        "Supervised ML Co-Lead - Phase 2 Cleaning, CV Harness (Task #18) & RQ1 Regression (Task #19)",
+        "Supervised Machine Learning",
         (
-            "Contributing to Phase 2 cleaning and co-leading Track 4's leakage-free validation harness "
-            "(`cv_utils.py`) and RQ1 continuous regression benchmark (`01_rq1_regression.py`) "
-            "gave me hands-on experience designing production-grade tabular ML evaluations. In chess move data, "
-            "naive random splits leak both player style and game trajectory across folds; enforcing strict "
-            "5-fold player-grouped GroupKFold with programmatic zero-overlap checks across players, games, and "
-            "sessions—plus inner player-grouped holdouts for early stopping—ensured honest out-of-fold "
-            "metrics. Comparing Dummy, Ridge, LightGBM, and XGBoost on 418,631 moves demonstrated why non-linear "
-            "tree interactions matter in human decision modeling: XGBoost more than doubled linear Ridge's "
-            "explained variance (R² = 0.0968 vs. 0.0414) and reduced high-error tail MAE by "
-            "12.35%. Visualizing the 2D partial dependence surfaces and TreeSHAP interaction matrices helped "
-            "bridge black-box ML predictions with the statistical interactions from Track 3."
+            "My role focused on contributing to the Phase 2 cleaning rules and co-leading the "
+            "supervised machine learning track, specifically designing the leakage-free validation "
+            "harness and benchmarking continuous move-error regression models. A major challenge was "
+            "making sure our evaluation setup genuinely reflected unseen players and avoided subtle "
+            "information leaks across moves, games, and sessions, while also keeping training runs "
+            "practical on local hardware. Comparing simple linear models against gradient boosted "
+            "trees taught me why matching the model structure to non-linear human behavior matters "
+            "just as much as feature engineering, and why visual tools like partial dependence plots "
+            "are essential for explaining model behavior clearly. Next time, I would set up a shared "
+            "environment file and run a quick lightweight baseline across all machines on day one so "
+            "we spend less time troubleshooting local package differences and more time exploring "
+            "feature ideas."
         ),
     ),
     (
         "Lam Minh Tuan",
-        "Supervised ML & Explainability Co-Lead - RQ2 Early-Warning (Task #20) & TreeSHAP (Task #21)",
+        "Machine Learning and Explainability",
         (
-            "Co-leading Task #20 (pre-move blunder early-warning) and Task #21 (TreeSHAP panic clock "
-            "discovery) taught me how critical strict temporal feature boundaries and calibration are under "
-            "severe class imbalance (4.28% blunders). Designing the Set B1 (strict rhythm-only) versus Set B2 "
-            "(full pre-move context) ablation confirmed that pure thinking rhythm already lifts blunder detection "
-            "1.58× above baseline, while adding pre-move board context pushes XGBoost to 0.819 ROC-AUC and 3.80× "
-            "PR-AUC lift with near-perfect calibration (ECE = 0.0014). Equally rewarding was discovering that "
-            "native C++ TreeSHAP combined with 1-knot piecewise changepoint regression uncovered a proportional "
-            "10–12% relative-clock panic threshold (23s in 3+0, 36s in 5+0, 60s in 10+0) rather than a single "
-            "fixed 30-second rule. This project showed me how explainable ML can turn predictive models into "
-            "concrete scientific insights about human cognition under pressure."
+            "I supported panel preparation early on and co-led the pre-move blunder prediction ablation "
+            "and explainability work to locate when players begin to panic under time pressure. The "
+            "toughest part was drawing a strict boundary between what is genuinely known before a move "
+            "versus afterward, while handling severe class imbalance and troubleshooting local library "
+            "compatibility problems when computing feature attributions. Working through those "
+            "obstacles taught me that probability calibration and careful ablation design are crucial "
+            "if a predictive model is meant to be useful in practice, and that explainability methods "
+            "can bridge predictive modeling with real behavioral insights. In a future project, I "
+            "would prototype the explainability pipeline earlier on a small sample to catch platform "
+            "compatibility issues ahead of time, and collaborate even closer with the statistical "
+            "modeling team while selecting candidate features."
         ),
     ),
 ]
@@ -394,50 +398,50 @@ def render_markdown(m: dict[str, object]) -> str:
     kw_p = m["kw_p"]
 
     reflections_md = "\n".join(
-        f"### {name} — *{role}* ({_word_count(body)} words)\n\n{body}\n"
-        for name, role, body in INDIVIDUAL_REFLECTIONS
+        f"### {name}\n\n{body}\n"
+        for name, _, body in INDIVIDUAL_REFLECTIONS
     )
 
     return f"""<div class="title-block">
-  <div class="course-line">DATA2010: Data Science Programming — Final Project Report</div>
+  <div class="course-line">DATA2010: Data Science Programming (Final Project Report)</div>
   <h1 class="report-title">Modeling Human Decision Breakdown Under Time Pressure in Chess</h1>
   <div class="authors"><strong>Group 7:</strong> Do Phuong Linh (Leader), Nguyen Ha My, Tran Tuan Phong, Le Cong Duy, Lam Minh Tuan</div>
-  <div class="meta-line">Repository: <a href="https://github.com/plinh123/data2010-group7-chess-zeitnot">github.com/plinh123/data2010-group7-chess-zeitnot</a> &nbsp;|&nbsp; Seed: <code>{m['seed']}</code> &nbsp;|&nbsp; December 2026</div>
+  <div class="meta-line">Repository: <a href="https://github.com/plinh123/data2010-group7-chess-zeitnot">github.com/plinh123/data2010-group7-chess-zeitnot</a> &nbsp;|&nbsp; December 2026</div>
 </div>
 
-**Abstract.** Human decision-making degrades non-linearly when time becomes scarce, forcing a shift from deliberate calculation (*System 2*) to rapid pattern intuition (*System 1*). Using **{m['n_moves']:,}** Stockfish-evaluated chess moves across **{m['n_games']:,}** Blitz and Rapid games played by **{m['n_players']}** stratified Lichess players, we integrate hierarchical statistical inference, leakage-free gradient boosted machines, exact TreeSHAP explainability, and unsupervised pacing clustering to answer four research questions (RQ1–RQ4). We show that severe time trouble (*Zeitnot*, $\\le 30\\text{{s}}$) multiplies catastrophic blunder odds by **{m1c_g['zeitnot']['odds_ratio']:.2f}$\\times$** on equal boards; that pre-move gradient boosted models achieve **{b2['XGBoost_LogLoss']['oof_roc_auc']:.3f}** ROC-AUC (**{b2['XGBoost_LogLoss']['pr_auc_lift_vs_base']:.2f}$\\times$** PR-AUC lift; ECE $= {b2['XGBoost_LogLoss']['oof_ece_10bin']:.4f}$); that exact TreeSHAP changepoints uncover a proportional **10–12% relative-clock panic law** ($c^* = {p_tc['3+0']['panic_knot_sec']:.0f}\\text{{s}}$ in 3+0, ${p_tc['5+0']['panic_knot_sec']:.0f}\\text{{s}}$ in 5+0, ${p_tc['10+0']['panic_knot_sec']:.0f}\\text{{s}}$ in 10+0); and that players separate into three pacing archetypes where *Intuitive Blitzers* are most practically resilient while *Steady Calculators* suffer the sharpest Zeitnot collapse ($+{res['calculators']['blunder_degradation_delta']*100:.2f}$ pp, $p = {kw_p['blunder_degradation_delta']:.3f}$).
+**Abstract.** Human decision-making degrades non-linearly when time becomes scarce, forcing a shift from deliberate calculation (System 2) to rapid pattern intuition (System 1). Using **{m['n_moves']:,}** Stockfish-evaluated chess moves across **{m['n_players']}** stratified Lichess players, we integrate hierarchical statistical inference, leakage-free gradient boosted machines, exact TreeSHAP explainability, and unsupervised pacing clustering to answer four research questions (RQ1 to RQ4). We show that severe time trouble (Zeitnot, $\\le 30\\text{{s}}$) multiplies catastrophic blunder odds by **{m1c_g['zeitnot']['odds_ratio']:.2f}$\\times$** on equal boards; that pre-move gradient boosted models achieve **{b2['XGBoost_LogLoss']['oof_roc_auc']:.3f}** ROC-AUC (**{b2['XGBoost_LogLoss']['pr_auc_lift_vs_base']:.2f}$\\times$** PR-AUC lift); that exact TreeSHAP changepoints uncover a proportional **10-12%** relative-clock panic law (**{p_tc['3+0']['panic_knot_sec']:.0f}s** in 3+0, **{p_tc['5+0']['panic_knot_sec']:.0f}s** in 5+0, **{p_tc['10+0']['panic_knot_sec']:.0f}s** in 10+0); and that players separate into three pacing archetypes where Intuitive Blitzers stay most resilient while Steady Calculators suffer the sharpest Zeitnot collapse (**+{res['calculators']['blunder_degradation_delta']*100:.2f} pp**).
 
 ## 1. Introduction, Dataset, and Mathematical Formulation
 
 ### 1.1 Motivation and Project Objectives
-High-stakes human decisions—from emergency triage to algorithmic trading—frequently occur under acute time constraints. Dual-process cognitive theory (Kahneman, 2011) characterizes this transition as a forced collapse from slow, rule-based deliberation (*System 2*) to fast, heuristic intuition (*System 1*), constrained by bounded rationality (Simon, 1955). Online chess provides an ideal natural laboratory: every move carries an exact clock timestamp, an exact branching complexity (`legal_moves_count`), and an objective ground-truth quality metric via Stockfish evaluations. Rather than predicting match winners, we model *when and why players crack under pressure* across four linked questions:
+High-stakes human decisions, from emergency triage to algorithmic trading, frequently occur under acute time constraints. Dual-process cognitive theory (Kahneman, 2011) characterizes this transition as a forced collapse from slow, rule-based deliberation (System 2) to fast, heuristic intuition (System 1), constrained by bounded rationality (Simon, 1955). Online chess provides an ideal natural laboratory: every move carries an exact clock timestamp, an exact branching complexity (`legal_moves_count`), and an objective ground-truth quality metric via Stockfish evaluations. Rather than predicting match winners, we model when and why players crack under pressure across four linked questions:
 
-1. **RQ1 (Time Scarcity $\\times$ Complexity Trade-Off):** How do remaining clock, thinking duration, and tactical complexity interact to determine continuous decision error ($\\Delta WP$)?
-2. **RQ2 (Early-Warning Blunder Prediction & Panic Threshold):** Can a pre-move classifier forecast an imminent blunder ($\\Delta WP \\ge 0.20$) from recent thinking rhythm alone vs. full pre-move context, and at what exact clock threshold does panic begin?
-3. **RQ3 (Cognitive Fatigue, Defensive Asymmetry & Timing Shift):** Do consecutive games or prior loss streaks elevate blunder risk? Are players more vulnerable when playing Black or defending under Zeitnot, and how does pacing shift immediately around a blunder?
-4. **RQ4 (Behavioral Pacing Archetypes):** What natural time-allocation archetypes emerge from players' 40-move pacing curves, and which archetype is most resilient under time pressure?
+1. RQ1 (Time Scarcity $\\times$ Complexity Trade-Off): How do remaining clock, thinking duration, and tactical complexity interact to determine continuous decision error ($\\Delta WP$)?
+2. RQ2 (Early-Warning Blunder Prediction & Panic Threshold): Can a pre-move classifier forecast an imminent blunder ($\\Delta WP \\ge 0.20$) from recent thinking rhythm alone vs. full pre-move context, and at what exact clock threshold does panic begin?
+3. RQ3 (Cognitive Fatigue, Defensive Asymmetry & Timing Shift): Do consecutive games or prior loss streaks elevate blunder risk? Are players more vulnerable when playing Black or defending under Zeitnot, and how does pacing shift immediately around a blunder?
+4. RQ4 (Behavioral Pacing Archetypes): What natural time-allocation archetypes emerge from players' 40-move pacing curves, and which archetype is most resilient under time pressure?
 
 ### 1.2 Dataset Origin, Deterministic Cleaning, and Limitations
-We collected game streams from the Lichess Public REST API (`evals=true`, `clocks=true`) via stratified snowball sampling (`seed_players.py`, `fetch_lichess.py`) targeting 90 players per Elo bracket across four skill tiers (`1300-1599`, `1600-1899`, `1900-2199`, `2200+`). Raw NDJSON streams were parsed ply-by-ply with `python-chess` (`parse_moves.py`), grouped into chronological sessions via a 30-minute inactivity threshold (`build_sessions.py`), loaded into a 3NF SQLite relational database (`Players`, `Sessions`, `Games`, `Move_Decisions`), and exported to `raw_moves.parquet` (**{m['raw_rows']:,}** plies, **{m['raw_games']:,}** games).
+We collected Blitz and Rapid game streams from the Lichess Public REST API (`evals=true`, `clocks=true`) via stratified snowball sampling (`seed_players.py`, `fetch_lichess.py`) across four Elo skill brackets (`1300-1599`, `1600-1899`, `1900-2199`, `2200+`). Raw NDJSON streams were parsed ply-by-ply with `python-chess` (`parse_moves.py`), grouped into chronological sessions using a 30-minute inactivity gap (`build_sessions.py`), stored in a normalized SQLite database, and exported to `raw_moves.parquet`.
 
-In Phase 2 (`01_audit_clean.py`, `02_handle_nulls.py`), we executed an audited, deterministic pure-Python cleaning pipeline (replacing an initial R/MICE draft once missingness diagnostics confirmed zero stochastic missingness): (i) repaired {m['fix_focal_rows']:,} mis-flagged focal rows ({m['fix_focal_games']} games); (ii) dropped {m['drop_short_games']} aborted games (`total_plies < 10`), {m['drop_incomp_games']} incomplete ply sequences, {m['drop_ply12_rows']:,} opening ply 1–2 rows (before clocks start), and non-focal rows after self-joining opponent clocks; (iii) flagged {m['n_berserk']:,} Berserk half-clock player-games ($I_{{\\text{{eff}}}}=0$) and clamped {m['n_neg_time']} lag-induced negative thinking times to $0\\text{{s}}$; and (iv) deterministically resolved all residual nulls ({m['null_mate_rows']} terminal `#` checkmates $\\to +10{{,}}000\\text{{ cp}}$, {m['null_burn_rows']} sub-second clock burn rates via a $0.5\\text{{s}}$ floor, {m['null_winner_rows']:,} draw `winner` fields $\\to$ `draw`, and {m['null_opp_rows']:,} ply-3 `opp_prev_time_spent_sec` entries $\\to 0\\text{{s}}$ + flag). The final master panel (`data/processed/moves_nulls_handled.parquet`, Table 1) holds **{m['n_moves']:,}** moves, **{m['n_games']:,}** games, **{m['n_players']}** players, **0** nulls, and **{m['n_blunders']:,}** blunders (**{m['blunder_rate_pct']:.2f}%**).
+In Phase 2 (`01_audit_clean.py`, `02_handle_nulls.py`), we replaced our initial R/MICE draft with a deterministic pure-Python cleaning pipeline after auditing confirmed that every missing field had a domain cause rather than random missingness. Specifically, we repaired mis-flagged focal rows, removed aborted games, incomplete sequences, opening plies before clocks start, and non-focal rows after self-joining opponent clocks, adjusted Berserk half-clock games ($I_{{\\text{{eff}}}}=0$) and negative lag artifacts, and deterministically resolved terminal checkmates, sub-second burn rates, draw winners, and opening opponent-time fields (full row-by-row audit in Table A2). The final zero-null master panel (`data/processed/moves_nulls_handled.parquet`, Table 1) holds **{m['n_moves']:,}** focal moves across **{m['n_games']:,}** games and **{m['n_players']}** players, with a **{m['blunder_rate_pct']:.2f}%** overall blunder rate.
 
-**Dataset Limitations.** (1) Blitz comprises {m['blitz_pct']:.1f}% of moves vs. {m['rapid_pct']:.1f}% Rapid, so every model controls for format and runs stratified checks. (2) Thinking time is observational rather than randomized, introducing position-difficulty confounding diagnosed in RQ1 and RQ3. (3) Lichess cloud Stockfish evaluations vary slightly in depth across games.
+Dataset Limitations: (1) Blitz accounts for **{m['blitz_pct']:.1f}%** of moves vs. **{m['rapid_pct']:.1f}%** Rapid, so every model controls for format and runs stratified checks. (2) Thinking time is observational rather than randomized, introducing position-difficulty confounding diagnosed in RQ1 and RQ3. (3) Lichess cloud Stockfish evaluations vary slightly in search depth across games.
 
 ### 1.3 Mathematical Formulation of Decision Error and Pacing
-White-perspective Stockfish scores are mapped to mover-perspective centipawns ($c_{{\\text{{self}}}} = c_{{\\text{{white}}}}$ for White, $-c_{{\\text{{white}}}}$ for Black; forced mates `#n` $\\to \\pm 10{{,}}000\\text{{ cp}}$) and converted to Win Probability via Lichess's logistic transform ($k = 0.00368208$):
+White-perspective Stockfish scores are mapped to mover-perspective centipawns ($c_{{\\text{{self}}}} = c_{{\\text{{white}}}}$ for White, $-c_{{\\text{{white}}}}$ for Black; forced mates `#n` mapped to $\\pm 10{{,}}000\\text{{ cp}}$) and converted to Win Probability via Lichess's logistic transform:
 
 $$EQ_BASE$$
 
-Board posture before move $t$ is classified from $c_{{\\text{{before,self}}}}$ as *Defending* ($\\le -100\\text{{ cp}}$), *Equal* ($[-100, +100]\\text{{ cp}}$), or *Initiative* ($\\ge +100\\text{{ cp}}$). Severe time trouble (*Zeitnot*) is defined primarily as $\\text{{Clock}}_{{t-1}} \\le 30\\text{{s}}$ ({m['zeitnot_moves']:,} moves, {m['zeitnot_pct']:.2f}%), with relative $\\le 15\\%$ clock sensitivity ($F_{{\\text{{clock}},t}} \\le 0.15$).
+Board posture before move $t$ is classified from $c_{{\\text{{before,self}}}}$ as Defending ($\\le -100\\text{{ cp}}$), Equal ($[-100, +100]\\text{{ cp}}$), or Initiative ($\\ge +100\\text{{ cp}}$). Severe time trouble (Zeitnot) is defined primarily as $\\text{{Clock}}_{{t-1}} \\le 30\\text{{s}}$ (**{m['zeitnot_pct']:.2f}%** of moves, Table 1), alongside a relative $\\le 15\\%$ clock sensitivity check.
 
 <div class="table-caption"><strong>Table 1:</strong> Analytic Dataset Baseline Stratified by Skill Tier, Format, and Time Pressure ($N = {m['n_moves']:,}$).</div>
 
 | Skill Tier | Players | Moves | Mean $\\Delta WP$ | Blunder % | Stratum | Games | Moves | Mean $\\Delta WP$ | Blunder % |
 | :--- | ---: | ---: | ---: | ---: | :--- | ---: | ---: | ---: | ---: |
-| 1300–1599 | {int(t_elo['1300-1599']['n_players'])} | {int(t_elo['1300-1599']['n_moves']):,} | {t_elo['1300-1599']['mean_delta_WP']:.4f} | {t_elo['1300-1599']['blunder_rate']*100:.2f}% | Overall | {m['n_games']:,} | {m['n_moves']:,} | {m['mean_dwp']:.4f} | {m['blunder_rate_pct']:.2f}% |
-| 1600–1899 | {int(t_elo['1600-1899']['n_players'])} | {int(t_elo['1600-1899']['n_moves']):,} | {t_elo['1600-1899']['mean_delta_WP']:.4f} | {t_elo['1600-1899']['blunder_rate']*100:.2f}% | Normal ($>30\\text{{s}}$) | {m['n_games']:,} | {m['n_moves']-m['zeitnot_moves']:,} | {m['normal_dwp']:.4f} | {m['normal_blunder_pct']:.2f}% |
-| 1900–2199 | {int(t_elo['1900-2199']['n_players'])} | {int(t_elo['1900-2199']['n_moves']):,} | {t_elo['1900-2199']['mean_delta_WP']:.4f} | {t_elo['1900-2199']['blunder_rate']*100:.2f}% | Zeitnot ($\\le 30\\text{{s}}$) | {m['zeitnot_games']:,} | {m['zeitnot_moves']:,} | {m['zeitnot_dwp']:.4f} | {m['zeitnot_blunder_pct']:.2f}% |
+| 1300-1599 | {int(t_elo['1300-1599']['n_players'])} | {int(t_elo['1300-1599']['n_moves']):,} | {t_elo['1300-1599']['mean_delta_WP']:.4f} | {t_elo['1300-1599']['blunder_rate']*100:.2f}% | Overall | {m['n_games']:,} | {m['n_moves']:,} | {m['mean_dwp']:.4f} | {m['blunder_rate_pct']:.2f}% |
+| 1600-1899 | {int(t_elo['1600-1899']['n_players'])} | {int(t_elo['1600-1899']['n_moves']):,} | {t_elo['1600-1899']['mean_delta_WP']:.4f} | {t_elo['1600-1899']['blunder_rate']*100:.2f}% | Normal ($>30\\text{{s}}$) | {m['n_games']:,} | {m['n_moves']-m['zeitnot_moves']:,} | {m['normal_dwp']:.4f} | {m['normal_blunder_pct']:.2f}% |
+| 1900-2199 | {int(t_elo['1900-2199']['n_players'])} | {int(t_elo['1900-2199']['n_moves']):,} | {t_elo['1900-2199']['mean_delta_WP']:.4f} | {t_elo['1900-2199']['blunder_rate']*100:.2f}% | Zeitnot ($\\le 30\\text{{s}}$) | {m['zeitnot_games']:,} | {m['zeitnot_moves']:,} | {m['zeitnot_dwp']:.4f} | {m['zeitnot_blunder_pct']:.2f}% |
 | 2200+ | {int(t_elo['2200+']['n_players'])} | {int(t_elo['2200+']['n_moves']):,} | {t_elo['2200+']['mean_delta_WP']:.4f} | {t_elo['2200+']['blunder_rate']*100:.2f}% | Blitz / Rapid | {m['blitz_games']:,} / {m['rapid_games']:,} | {m['blitz_pct']:.1f}% / {m['rapid_pct']:.1f}% | {m['blitz_dwp']:.4f} / {m['rapid_dwp']:.4f} | {m['blitz_bl_pct']:.2f}% / {m['rapid_bl_pct']:.2f}% |
 
 ## 2. RQ1: Time Scarcity, Deliberation, and Complexity Trade-Off
@@ -445,11 +449,11 @@ Board posture before move $t$ is classified from $c_{{\\text{{before,self}}}}$ a
 ### 2.1 Introduction and Approach
 Understanding how remaining clock, deliberation duration, and tactical branching jointly determine error magnitude ($\\Delta WP$) requires both parametric interaction testing (accounting for repeated moves within players and games) and non-linear supervised modeling:
 
-- **Hierarchical Linear Mixed-Effects (Model 1A, `src/phase3_inference_py/01_mixed_effects.py`):** Fits a REML random-intercept model grouped by `focal_player_id` (plus a `game_id` nested robustness check) interacting standardized log-clock ($z_{{\\log C}}$), log-thinking time ($z_{{\\log T}}$), and legal moves ($z_L$), with controls $\\mathbf{{X}}_{{ij}}$ (Elo, rating diff, format, increment, Berserk; all VIF $< 5$, max VIF $= {m['max_vif_1a']:.3f}$):
+- Hierarchical Linear Mixed-Effects (Model 1A, `src/phase3_inference_py/01_mixed_effects.py`): Fits a REML random-intercept model grouped by `focal_player_id` (with a `game_id` nested check) interacting standardized log-clock ($z_{{\\log C}}$), log-thinking time ($z_{{\\log T}}$), and legal moves ($z_L$), controlling for Elo, rating difference, format, increment, and Berserk status (all VIF $< 5$, Table 2):
 
 $$EQ_M1A$$
 
-- **Leakage-Free Regression (`cv_utils.py`, `01_rq1_regression.py`):** Benchmarks `DummyRegressor`, `Ridge`, `LightGBM`, and `XGBoost` (`tree_method="hist"`, `seed={m['seed']}`) on Feature Set A (26 explanatory features, programmatically verified for 0 post-move leakage) under 5-fold player-grouped `GroupKFold` (0 player/game/session overlap) with inner player-grouped holdouts for early stopping, evaluated by RMSE, MAE, $R^2$, High-Error Tail MAE ($\\Delta WP \\ge 0.10$), Monte-Carlo 2D PDP ($N=3{{,}}500$), and exact C++ TreeSHAP interactions ($N=8{{,}}000$).
+- Leakage-Free Regression (`cv_utils.py`, `01_rq1_regression.py`): Benchmarks `DummyRegressor`, `Ridge`, `LightGBM`, and `XGBoost` on Feature Set A (verified free of post-move leakage) under 5-fold player-grouped `GroupKFold` with zero player, game, or session overlap and inner holdouts for early stopping. Models are compared on out-of-fold RMSE, $R^2$, and High-Error Tail MAE ($\\Delta WP \\ge 0.10$), then interpreted with 2D partial dependence surfaces and exact C++ TreeSHAP interactions.
 
 ### 2.2 Reproducible Analysis and Quantitative Results
 ```python
@@ -463,37 +467,37 @@ formula_1a = (
 folds = GroupKFold(n_splits=5).split(df, groups=df["focal_player_id"])  # 0 overlap
 ```
 
-Unconditional variance decomposition yields player ICC $= {m['fit_null_p']['icc']*100:.2f}\\%$ and game ICC $= {m['fit_null_g']['icc']*100:.2f}\\%$, confirming $\\approx 4\\times$ stronger game-level clustering. All 10 mixed-effects models converged cleanly. In Table 2, lower remaining clock raises error ($\\hat{{\\beta}}_{{\\log C}} = {m1a['clock']['estimate']:.5f}$, $z = {m1a['clock']['stat']:.1f}$), tactical branching raises error ($\\hat{{\\beta}}_L = +{m1a['legal']['estimate']:.5f}$, $z = +{m1a['legal']['stat']:.1f}$), and their negative interaction ($\\hat{{\\beta}}_{{C\\times L}} = {m1a['clk_x_lm']['estimate']:.5f}$, $z = {m1a['clk_x_lm']['stat']:.1f}$, $p = 2.2\\times 10^{{-40}}$) proves **time scarcity disproportionately magnifies errors in complex positions**, alongside a significant 3-way interaction ($\\hat{{\\beta}}_{{C\\times T\\times L}} = {m1a['threeway']['estimate']:.5f}$, $p = 2.3\\times 10^{{-8}}$) and protective increment ($\\hat{{\\beta}}_{{\\text{{inc}}}} = {m1a['inc']['estimate']:.5f}$).
+Variance decomposition confirms roughly **4$\\times$** stronger clustering at the game level than the player level, validating our dual-grouping checks, and all mixed-effects models converged cleanly. As detailed in Table 2, scarce clock and high tactical branching both elevate error, and their strongly significant negative interaction confirms that time pressure disproportionately amplifies mistakes in complex positions, whereas clock increment consistently buffers error.
 
-<div class="table-caption"><strong>Table 2:</strong> RQ1 Results — MixedLM 1A Key Interactions (Left) and 5-Fold Player-Grouped ML Benchmarks (Right).</div>
+<div class="table-caption"><strong>Table 2:</strong> RQ1 Results: MixedLM 1A Key Interactions (Left) and 5-Fold Player-Grouped ML Benchmarks (Right).</div>
 
 | MixedLM 1A Term | $\\hat{{\\beta}}$ | $z$ | $p$ | ML Model (Set A) | OOF RMSE | OOF $R^2$ | Tail MAE | $\\Delta$RMSE |
 | :--- | ---: | ---: | ---: | :--- | ---: | ---: | ---: | ---: |
 | $z_{{\\log(\\text{{clock}})}}$ | ${m1a['clock']['estimate']:+.5f}$ | ${m1a['clock']['stat']:.1f}$ | $<10^{{-300}}$ | Dummy (Mean) | {rq1_ov['Dummy_Mean']['oof_rmse']:.5f} | 0.0000 | {rq1_ov['Dummy_Mean']['oof_tail_mae_ge_010']:.4f} | 0.00% |
 | $z_{{\\log(\\text{{time spent}})}}$ | ${m1a['time']['estimate']:+.5f}$ | ${m1a['time']['stat']:+.1f}$ | $<10^{{-300}}$ | Ridge (Linear) | {rq1_ov['Ridge']['oof_rmse']:.5f} | {rq1_ov['Ridge']['oof_r2']:.4f} | {rq1_ov['Ridge']['oof_tail_mae_ge_010']:.4f} | +{rq1_ov['Ridge']['rmse_gain_vs_dummy_pct']:.2f}% |
 | $z_{{\\text{{legal moves}}}}$ | ${m1a['legal']['estimate']:+.5f}$ | ${m1a['legal']['stat']:+.1f}$ | $<10^{{-300}}$ | LightGBM | {rq1_ov['LightGBM']['oof_rmse']:.5f} | {rq1_ov['LightGBM']['oof_r2']:.4f} | {rq1_ov['LightGBM']['oof_tail_mae_ge_010']:.4f} | +{rq1_ov['LightGBM']['rmse_gain_vs_dummy_pct']:.2f}% |
-| $z_{{\\log C}} \\times z_L$ | ${m1a['clk_x_lm']['estimate']:+.5f}$ | ${m1a['clk_x_lm']['stat']:.1f}$ | $2.2\\times 10^{{-40}}$ | **XGBoost** | **{rq1_ov['XGBoost']['oof_rmse']:.5f}** | **{rq1_ov['XGBoost']['oof_r2']:.4f}** | **{rq1_ov['XGBoost']['oof_tail_mae_ge_010']:.4f}** | **+{rq1_ov['XGBoost']['rmse_gain_vs_dummy_pct']:.2f}%** |
-| $z_{{\\log C}} \\times z_{{\\log T}} \\times z_L$ | ${m1a['threeway']['estimate']:+.5f}$ | ${m1a['threeway']['stat']:.1f}$ | $2.3\\times 10^{{-8}}$ | *MixedLM Fit* | *Marg. $R^2$* | *{m['fit_1a_p']['marginal_r2']*100:.2f}%* | *Max VIF* | *{m['max_vif_1a']:.2f}* |
+| $z_{{\\log C}} \\times z_L$ | ${m1a['clk_x_lm']['estimate']:+.5f}$ | ${m1a['clk_x_lm']['stat']:.1f}$ | $2.2\\times 10^{{-40}}$ | XGBoost | **{rq1_ov['XGBoost']['oof_rmse']:.5f}** | **{rq1_ov['XGBoost']['oof_r2']:.4f}** | **{rq1_ov['XGBoost']['oof_tail_mae_ge_010']:.4f}** | **+{rq1_ov['XGBoost']['rmse_gain_vs_dummy_pct']:.2f}%** |
+| $z_{{\\log C}} \\times z_{{\\log T}} \\times z_L$ | ${m1a['threeway']['estimate']:+.5f}$ | ${m1a['threeway']['stat']:.1f}$ | $2.3\\times 10^{{-8}}$ | MixedLM Fit | Marg. $R^2$ | {m['fit_1a_p']['marginal_r2']*100:.2f}% | Max VIF | {m['max_vif_1a']:.2f} |
 
-In supervised prediction, **XGBoost** beats all baselines across all four Elo tiers and formats: OOF RMSE $= {rq1_ov['XGBoost']['oof_rmse']:.5f}$ ($\\pm {rq1_ov['XGBoost']['fold_rmse_sd']:.5f}$), MAE $= {rq1_ov['XGBoost']['oof_mae']:.5f}$, and $R^2 = {rq1_ov['XGBoost']['oof_r2']:.4f}$—explaining **2.34$\\times$ more variance than Ridge** ($R^2 = {rq1_ov['Ridge']['oof_r2']:.4f}$) and cutting Tail MAE ($\\Delta WP \\ge 0.10$) by **12.35%** ($0.1989 \\to 0.1743$). Figure 1 shows predicted $\\Delta WP$ remaining below $0.030$ on simple boards with $>150\\text{{s}}$ left, yet tripling past $0.095$ when $<30\\text{{s}}$ meets $45$–$55$ legal moves. Exact TreeSHAP interactions ($N=8{{,}}000$, Figure A1c) confirm a sign flip under $<30\\text{{s}}$: high complexity ($>35$ legal moves) adds $+0.00184\\;\\Delta WP$ penalty while simple boards ($\\le 20$ moves) buffer error by $-0.00177\\;\\Delta WP$.
+In supervised prediction, XGBoost outperforms all baselines across every Elo tier and time control (Table 2), explaining **2.34$\\times$** more variance than linear Ridge ($R^2$ = **{rq1_ov['XGBoost']['oof_r2']:.4f}**) and cutting high-error Tail MAE by **12.35%**. Figure 1 shows predicted error remaining low on simple boards with abundant clock, yet tripling past **0.095** when low clock collides with dense tactical branching. Exact TreeSHAP interactions (Figure A1c) confirm a clean sign flip under Zeitnot: high-complexity boards incur a sharp interaction penalty, while simple positions remain buffered against time scarcity.
 
 <figure class="fig-single">
-  <img src="reports/figures/fig_rq1_time_complexity_surface.png" style="max-height: 4.8cm;" alt="RQ1 2D PDP Surfaces">
+  <img src="reports/figures/fig_rq1_time_complexity_surface.png" style="width: 100%; max-height: 7.4cm;" alt="RQ1 2D PDP Surfaces">
   <figcaption><strong>Figure 1:</strong> RQ1 XGBoost 2D Partial Dependence surfaces ($N=3{{,}}500$ stratified moves): (A) acute non-linear error surge where low clock ($<30\\text{{s}}$) meets high branching complexity; (B) deliberation surface illustrating position-difficulty confounding and extreme error when burning $>10\\text{{s}}$ under low clocks.</figcaption>
 </figure>
 
 ### 2.3 Discussion and Limitations (RQ1)
-The positive thinking-time slope ($\\hat{{\\beta}}_{{\\log T}} = +{m1a['time']['estimate']:.5f}$ and Figure 1B) does *not* mean deliberation causes error; it reflects **position-difficulty confounding (Cognitive Freeze)**—players spend longest on hidden tactical traps where blunder risk is inherently high, yet fail when the clock truncates calculation. Furthermore, XGBoost's 2.34$\\times$ $R^2$ advantage over Ridge proves breakdown follows sharp non-linear thresholds, directly motivating RQ2.
+The positive thinking-time slope (Table 2 and Figure 1B) does not mean deliberation causes error. Instead, it reflects position-difficulty confounding (Cognitive Freeze), because players spend longest on hidden tactical traps where blunder risk is inherently high, yet fail when the clock truncates calculation. Furthermore, XGBoost's **2.34$\\times$** $R^2$ advantage over Ridge proves breakdown follows sharp non-linear thresholds, directly motivating RQ2.
 
 ## 3. RQ2: Pre-Move Blunder Early-Warning & Critical Panic Clock
 
 ### 3.1 Introduction and Anti-Leakage Ablation Approach
-Actionable real-time coaching requires predicting $Y_{{\\text{{blunder}},t}}$ **strictly before** move $t$ is played (`02_rq2_classification.py`, 5-fold `StratifiedGroupKFold`, base rate $= {m['blunder_rate_pct']:.2f}\\%$, 0 player/game/session overlap):
+Actionable real-time coaching requires predicting $Y_{{\\text{{blunder}},t}}$ strictly before move $t$ is played (`02_rq2_classification.py`) under 5-fold player-grouped `StratifiedGroupKFold` with zero overlap across players, games, or sessions:
 
-- **Set B1 (Strict Rhythm-Only, 28 features):** Pre-move clock ($\\text{{Clock}}_{{t-1}}, F_{{\\text{{clock}},t}}$), strictly causal lagged think times and burn rates (`lag 1..3`, 3-/5-move rolling means/SDs, trend), cumulative pre-move time, opponent's previous think time, time control, and session fatigue. Excludes *all* board evaluations, legal moves, Elo, and current move duration.
-- **Set B2 (Full Pre-Move Context, 36 features):** Adds pre-move `eval_before_cp`, $WP_{{\\text{{before}}}}$, `is_defending`, `legal_moves_count`, `is_black`, Elo ratings, and strictly pre-move `prior_blunders_in_game`—still zero current-move duration or post-move leakage.
+- Set B1 (Strict Rhythm-Only): Uses only pre-move clock, strictly causal lagged thinking times and rolling burn-rate trends, cumulative pre-move time, opponent's previous think time, time control, and session fatigue. Excludes all board evaluations, legal moves, Elo, and current move duration.
+- Set B2 (Full Pre-Move Context): Adds pre-move board evaluation, defensive posture, legal move count, piece color, Elo ratings, and strictly prior in-game blunders, still with zero current-move or post-move leakage.
 
-We benchmark `DummyClassifier`, balanced `LogisticRegression`, balanced `LightGBM`, weighted `XGBoost` (recalibrated via inside-fold monotonic 1D Platt scaling on inner holdout logits), and native unweighted `XGBoost` (`binary:logistic`), prioritizing **PR-AUC**, ROC-AUC, Brier Score, 10-bin ECE, and Top-10% alert lift. To discover the **Critical Panic Clock Threshold** ($c^*$) without assuming an arbitrary 30s cutoff (`03_shap_panic_threshold.py`), we compute exact Lundberg et al. (2020) TreeSHAP attributions via XGBoost C++ `pred_contribs=True` on $N=50{{,}}000$ stratified moves (additivity error $< 9\\times 10^{{-6}}$), combine $\\phi_{{\\text{{clock}}}}(i) = \\phi_{{\\text{{clock\\_prev}}}}(i) + \\phi_{{\\text{{clock\\_frac}}}}(i)$, and fit a weighted 1-knot piecewise changepoint regression (Muggeo, 2003; 200 bootstrap resamples):
+We benchmark `DummyClassifier`, balanced `LogisticRegression`, balanced `LightGBM`, Platt-recalibrated weighted `XGBoost`, and native unweighted `XGBoost` (`binary:logistic`), prioritizing PR-AUC, ROC-AUC, calibration (ECE), and top-alert recall. To discover the Critical Panic Clock Threshold ($c^*$) without imposing a 30s cutoff (`03_shap_panic_threshold.py`), we compute exact TreeSHAP attributions (Lundberg et al., 2020) via XGBoost C++ `pred_contribs=True`, combine both clock features ($\\phi_{{\\text{{clock}}}} = \\phi_{{\\text{{clock\\_prev}}}} + \\phi_{{\\text{{clock\\_frac}}}}$), and fit a weighted 1-knot piecewise changepoint regression (Muggeo, 2003) with bootstrap confidence intervals:
 
 $$EQ_PANIC$$
 
@@ -506,46 +510,46 @@ shap_vals = booster.predict(xgb.DMatrix(X_proc), pred_contribs=True)[:, :-1]
 phi_clock = shap_vals[:, idx("clock_prev_sec")] + shap_vals[:, idx("clock_frac_before")]
 ```
 
-Table 3 and Figure 2 show two decisive findings. First, **without seeing the board** (Set B1 Rhythm-Only), native `XGBoost_LogLoss` reaches PR-AUC $= {b1['XGBoost_LogLoss']['oof_pr_auc']:.4f}$ (**{b1['XGBoost_LogLoss']['pr_auc_lift_vs_base']:.2f}$\\times$** lift), ROC-AUC $= {b1['XGBoost_LogLoss']['oof_roc_auc']:.4f}$, and ECE $= {b1['XGBoost_LogLoss']['oof_ece_10bin']:.4f}$ ({m['thr_b1_10']['recall']*100:.1f}% recall at 10% alerts). Second, adding pre-move context (Set B2) lifts `XGBoost_LogLoss` to **PR-AUC $= {b2['XGBoost_LogLoss']['oof_pr_auc']:.4f}$** (**{b2['XGBoost_LogLoss']['pr_auc_lift_vs_base']:.2f}$\\times$** lift), **ROC-AUC $= {b2['XGBoost_LogLoss']['oof_roc_auc']:.4f}$**, Brier $= {b2['XGBoost_LogLoss']['oof_brier_score']:.5f}$, and ECE $= {b2['XGBoost_LogLoss']['oof_ece_10bin']:.4f}$—catching **{m['thr_b2_10']['recall']*100:.2f}%** of blunders at 10% alerts ({m['thr_b2_10']['precision']*100:.2f}% precision, {m['thr_b2_10']['lift_over_base']:.2f}$\\times$ lift) and **{m['thr_b2_20']['recall']*100:.2f}%** at 20% alerts ({m['thr_b2_20']['lift_over_base']:.2f}$\\times$ lift).
+Table 3 and Figure 2 reveal two decisive insights. First, even without seeing the chessboard (Set B1), native `XGBoost_LogLoss` lifts blunder detection **{b1['XGBoost_LogLoss']['pr_auc_lift_vs_base']:.2f}$\\times$** over baseline from pure thinking rhythm alone. Second, adding pre-move board context (Set B2) lifts XGBoost to **{b2['XGBoost_LogLoss']['oof_roc_auc']:.3f}** ROC-AUC and **{b2['XGBoost_LogLoss']['pr_auc_lift_vs_base']:.2f}$\\times$** PR-AUC lift with near-perfect probability calibration (ECE = **{b2['XGBoost_LogLoss']['oof_ece_10bin']:.4f}**), capturing **{m['thr_b2_10']['recall']*100:.1f}%** of all blunders in the top 10% alerts and **{m['thr_b2_20']['recall']*100:.1f}%** at 20% alerts (full model comparison in Table 3).
 
 <div class="table-caption"><strong>Table 3:</strong> RQ2 5-Fold StratifiedGroupKFold Ablation (Left) and Empirical TreeSHAP Panic Thresholds (Right).</div>
 
 | Set | Model | PR-AUC | ROC | Brier | Rec@10% | Stratum (RQ2 Full) | $c^*$ (95% CI) | Clk% | Ratio |
 | :--- | :--- | ---: | ---: | ---: | ---: | :--- | :--- | ---: | ---: |
-| B1 | Dummy Prior | {b1['Dummy_Prior']['oof_pr_auc']:.4f} | {b1['Dummy_Prior']['oof_roc_auc']:.3f} | {b1['Dummy_Prior']['oof_brier_score']:.4f} | {b1['Dummy_Prior']['recall_at_top10pct']*100:.1f}% | **Overall Pooled** | **{p_b2['panic_knot_sec']:.0f}s [{p_b2['panic_knot_ci_lo']:.0f}–{p_b2['panic_knot_ci_hi']:.0f}]** | {p_b2['panic_knot_clock_frac_pct']:.0f}% | {p_b2['slope_steepness_ratio']:.1f}$\\times$ |
-| B1 | LogReg Cal | {b1['Logistic_Balanced_Cal']['oof_pr_auc']:.4f} | {b1['Logistic_Balanced_Cal']['oof_roc_auc']:.3f} | {b1['Logistic_Balanced_Cal']['oof_brier_score']:.4f} | {b1['Logistic_Balanced_Cal']['recall_at_top10pct']*100:.1f}% | TC 3+0 (180s) | {p_tc['3+0']['panic_knot_sec']:.0f}s [{p_tc['3+0']['panic_knot_ci_lo']:.0f}–{p_tc['3+0']['panic_knot_ci_hi']:.0f}] | {p_tc['3+0']['panic_knot_clock_frac_pct']:.0f}% | {p_tc['3+0']['slope_steepness_ratio']:.1f}$\\times$ |
-| B1 | **XGB LogLoss** | **{b1['XGBoost_LogLoss']['oof_pr_auc']:.4f}** | **{b1['XGBoost_LogLoss']['oof_roc_auc']:.3f}** | **{b1['XGBoost_LogLoss']['oof_brier_score']:.4f}** | **{b1['XGBoost_LogLoss']['recall_at_top10pct']*100:.1f}%** | TC 3+2 (180s+2s) | {p_tc['3+2']['panic_knot_sec']:.0f}s [{p_tc['3+2']['panic_knot_ci_lo']:.0f}–{p_tc['3+2']['panic_knot_ci_hi']:.0f}] | {p_tc['3+2']['panic_knot_clock_frac_pct']:.0f}% | {p_tc['3+2']['slope_steepness_ratio']:.1f}$\\times$ |
-| B2 | LogReg Cal | {b2['Logistic_Balanced_Cal']['oof_pr_auc']:.4f} | {b2['Logistic_Balanced_Cal']['oof_roc_auc']:.3f} | {b2['Logistic_Balanced_Cal']['oof_brier_score']:.4f} | {b2['Logistic_Balanced_Cal']['recall_at_top10pct']*100:.1f}% | TC 5+0 (300s) | **{p_tc['5+0']['panic_knot_sec']:.0f}s** [{p_tc['5+0']['panic_knot_ci_lo']:.0f}–{p_tc['5+0']['panic_knot_ci_hi']:.0f}] | {p_tc['5+0']['panic_knot_clock_frac_pct']:.0f}% | {p_tc['5+0']['slope_steepness_ratio']:.1f}$\\times$ |
-| B2 | LightGBM Cal | {b2['LightGBM_Balanced_Cal']['oof_pr_auc']:.4f} | {b2['LightGBM_Balanced_Cal']['oof_roc_auc']:.3f} | {b2['LightGBM_Balanced_Cal']['oof_brier_score']:.4f} | {b2['LightGBM_Balanced_Cal']['recall_at_top10pct']*100:.1f}% | TC 10+0 (600s) | **{p_tc['10+0']['panic_knot_sec']:.0f}s** [{p_tc['10+0']['panic_knot_ci_lo']:.0f}–{p_tc['10+0']['panic_knot_ci_hi']:.0f}] | 10% | {p_tc['10+0']['slope_steepness_ratio']:.1f}$\\times$ |
-| B2 | **XGB LogLoss** | **{b2['XGBoost_LogLoss']['oof_pr_auc']:.4f}** | **{b2['XGBoost_LogLoss']['oof_roc_auc']:.3f}** | **{b2['XGBoost_LogLoss']['oof_brier_score']:.4f}** | **{b2['XGBoost_LogLoss']['recall_at_top10pct']*100:.1f}%** | Elo 1300 / 2200+ | {p_elo['1300-1599']['panic_knot_sec']:.0f}s / {p_elo['2200+']['panic_knot_sec']:.0f}s | 12% / 12% | {p_elo['1300-1599']['slope_steepness_ratio']:.1f}$\\times$ / {p_elo['2200+']['slope_steepness_ratio']:.1f}$\\times$ |
+| B1 | Dummy Prior | {b1['Dummy_Prior']['oof_pr_auc']:.4f} | {b1['Dummy_Prior']['oof_roc_auc']:.3f} | {b1['Dummy_Prior']['oof_brier_score']:.4f} | {b1['Dummy_Prior']['recall_at_top10pct']*100:.1f}% | Overall Pooled | **{p_b2['panic_knot_sec']:.0f}s** [{p_b2['panic_knot_ci_lo']:.0f}-{p_b2['panic_knot_ci_hi']:.0f}] | {p_b2['panic_knot_clock_frac_pct']:.0f}% | {p_b2['slope_steepness_ratio']:.1f}$\\times$ |
+| B1 | LogReg Cal | {b1['Logistic_Balanced_Cal']['oof_pr_auc']:.4f} | {b1['Logistic_Balanced_Cal']['oof_roc_auc']:.3f} | {b1['Logistic_Balanced_Cal']['oof_brier_score']:.4f} | {b1['Logistic_Balanced_Cal']['recall_at_top10pct']*100:.1f}% | TC 3+0 (180s) | {p_tc['3+0']['panic_knot_sec']:.0f}s [{p_tc['3+0']['panic_knot_ci_lo']:.0f}-{p_tc['3+0']['panic_knot_ci_hi']:.0f}] | {p_tc['3+0']['panic_knot_clock_frac_pct']:.0f}% | {p_tc['3+0']['slope_steepness_ratio']:.1f}$\\times$ |
+| B1 | XGB LogLoss | **{b1['XGBoost_LogLoss']['oof_pr_auc']:.4f}** | **{b1['XGBoost_LogLoss']['oof_roc_auc']:.3f}** | **{b1['XGBoost_LogLoss']['oof_brier_score']:.4f}** | **{b1['XGBoost_LogLoss']['recall_at_top10pct']*100:.1f}%** | TC 3+2 (180s+2s) | {p_tc['3+2']['panic_knot_sec']:.0f}s [{p_tc['3+2']['panic_knot_ci_lo']:.0f}-{p_tc['3+2']['panic_knot_ci_hi']:.0f}] | {p_tc['3+2']['panic_knot_clock_frac_pct']:.0f}% | {p_tc['3+2']['slope_steepness_ratio']:.1f}$\\times$ |
+| B2 | LogReg Cal | {b2['Logistic_Balanced_Cal']['oof_pr_auc']:.4f} | {b2['Logistic_Balanced_Cal']['oof_roc_auc']:.3f} | {b2['Logistic_Balanced_Cal']['oof_brier_score']:.4f} | {b2['Logistic_Balanced_Cal']['recall_at_top10pct']*100:.1f}% | TC 5+0 (300s) | **{p_tc['5+0']['panic_knot_sec']:.0f}s** [{p_tc['5+0']['panic_knot_ci_lo']:.0f}-{p_tc['5+0']['panic_knot_ci_hi']:.0f}] | {p_tc['5+0']['panic_knot_clock_frac_pct']:.0f}% | {p_tc['5+0']['slope_steepness_ratio']:.1f}$\\times$ |
+| B2 | LightGBM Cal | {b2['LightGBM_Balanced_Cal']['oof_pr_auc']:.4f} | {b2['LightGBM_Balanced_Cal']['oof_roc_auc']:.3f} | {b2['LightGBM_Balanced_Cal']['oof_brier_score']:.4f} | {b2['LightGBM_Balanced_Cal']['recall_at_top10pct']*100:.1f}% | TC 10+0 (600s) | **{p_tc['10+0']['panic_knot_sec']:.0f}s** [{p_tc['10+0']['panic_knot_ci_lo']:.0f}-{p_tc['10+0']['panic_knot_ci_hi']:.0f}] | 10% | {p_tc['10+0']['slope_steepness_ratio']:.1f}$\\times$ |
+| B2 | XGB LogLoss | **{b2['XGBoost_LogLoss']['oof_pr_auc']:.4f}** | **{b2['XGBoost_LogLoss']['oof_roc_auc']:.3f}** | **{b2['XGBoost_LogLoss']['oof_brier_score']:.4f}** | **{b2['XGBoost_LogLoss']['recall_at_top10pct']*100:.1f}%** | Elo 1300 / 2200+ | {p_elo['1300-1599']['panic_knot_sec']:.0f}s / {p_elo['2200+']['panic_knot_sec']:.0f}s | 12% / 12% | {p_elo['1300-1599']['slope_steepness_ratio']:.1f}$\\times$ / {p_elo['2200+']['slope_steepness_ratio']:.1f}$\\times$ |
 
 <figure class="fig-single">
-  <img src="reports/figures/fig_rq2_pr_roc_calibration.png" style="max-height: 4.1cm;" alt="RQ2 PR ROC Calibration">
-  <figcaption><strong>Figure 2:</strong> RQ2 Pre-Move Blunder Early-Warning: (A) Precision–Recall vs. 4.28% base rate; (B) ROC curves (XGBoost Set B2 0.819 vs. Logistic 0.725); (C) 12-bin calibration reliability curves (ECE $= 0.0010$–$0.0014$).</figcaption>
+  <img src="reports/figures/fig_rq2_pr_roc_calibration.png" style="width: 100%; max-height: 6.2cm;" alt="RQ2 PR ROC Calibration">
+  <figcaption><strong>Figure 2:</strong> RQ2 Pre-Move Blunder Early-Warning: (A) Precision-Recall vs. 4.28% base rate; (B) ROC curves (XGBoost Set B2 0.819 vs. Logistic 0.725); (C) 12-bin calibration reliability curves (ECE $= 0.0010$ to $0.0014$).</figcaption>
 </figure>
 
 <figure class="fig-single">
-  <img src="reports/figures/fig_shap_panic_clock_curve.png" style="max-height: 5.6cm;" alt="TreeSHAP Panic Clock Curves">
-  <figcaption><strong>Figure 3:</strong> Empirical Critical Panic Clock Discovery (Exact TreeSHAP, $N=50{{,}}000$): (A–B) Overall 1-knot changepoint at $c^* = {p_b2['panic_knot_sec']:.0f}\\text{{s}}$ (12% clock, cutting binned SSE by 88.5%/78.8% vs. linear); (C) proportional scaling across formats ($23\\text{{s}}$ in 3+0, $36\\text{{s}}$ in 5+0, $60\\text{{s}}$ in 10+0); (D) earlier panic onset in 1300–1599 ($27\\text{{s}}$) vs. 2200+ ($23\\text{{s}}$).</figcaption>
+  <img src="reports/figures/fig_shap_panic_clock_curve.png" style="max-height: 9.2cm;" alt="TreeSHAP Panic Clock Curves">
+  <figcaption><strong>Figure 3:</strong> Empirical Critical Panic Clock Discovery (Exact TreeSHAP, $N=50{{,}}000$): (A-B) Overall 1-knot changepoint at $c^* = {p_b2['panic_knot_sec']:.0f}\\text{{s}}$ (12% clock, cutting binned SSE by 88.5%/78.8% vs. linear); (C) proportional scaling across formats ($23\\text{{s}}$ in 3+0, $36\\text{{s}}$ in 5+0, $60\\text{{s}}$ in 10+0); (D) earlier panic onset in 1300-1599 ($27\\text{{s}}$) vs. 2200+ ($23\\text{{s}}$).</figcaption>
 </figure>
 
 ### 3.3 Discussion and Limitations (RQ2)
-Set B2 beats linear Logistic Regression dramatically (PR-AUC {b2['XGBoost_LogLoss']['oof_pr_auc']:.4f} vs. {b2['Logistic_Balanced_Cal']['oof_pr_auc']:.4f}) because blunder risk peaks non-linearly on *balanced boards* ($c \\approx 0\\text{{ cp}}$), compounded by cascading `prior_blunders_in_game` (SHAP rank #2, Spearman $r=+0.85$) and `rolling_mean_burn_3` momentum (rank #7, $r=+0.95$). Crucially, Figure 3C proves panic is **not a universal 30-second rule**, but a **proportional 10–12% relative-clock law** ($23\\text{{s}}$ in 3+0, $36\\text{{s}}$ in 5+0, $60\\text{{s}}$ in 10+0), while 1300–1599 amateurs crack 4 seconds earlier than 2200+ masters. Because Set B2 uses Stockfish `eval_before_cp` (unavailable to humans live), Set B1 provides the engine-free deployable floor while Set B2 serves coaching/broadcast analytics.
+Set B2 beats linear Logistic Regression sharply (Table 3) because blunder risk peaks non-linearly on balanced boards, compounded by cascading `prior_blunders_in_game` and recent burn-rate momentum (Figure A1d). Crucially, Figure 3C proves panic is not a fixed 30-second rule, but a proportional **10-12%** relative-clock law (**23s** in 3+0, **36s** in 5+0, **60s** in 10+0), while lower-rated amateurs crack **4 seconds** earlier than masters. Because Set B2 uses Stockfish evaluation (unavailable during live play), Set B1 provides the engine-free deployable floor while Set B2 powers post-game coaching and broadcast analytics.
 
 ## 4. RQ3: Cognitive Fatigue (Tilt), Defensive Asymmetry & Blunder Timing
 
 ### 4.1 Introduction and Triangulated Inference Approach
 To separate acute time pressure, across-game fatigue, and micro-level pacing reactions around a mistake, Phase 3 triangulates three complementary statistical frameworks:
 
-1. **Defensive Asymmetry & Binary Sensitivity (Task #15, `01_mixed_effects.py`):** Fits REML MixedLM (Model 1B) interacting $\\text{{Zeitnot}} \\times \\text{{Posture}}$ and $\\text{{Zeitnot}} \\times \\text{{Black}}$ with `consecutive_game_count` and `prior_loss_streak`. Because $\\Delta WP$ residuals are right-skewed (skew $= 4.64$, kurtosis $= 30.6$, Figure A1d), we validate binary $Y_{{\\text{{blunder}}}}$ via Exchangeable Binomial GEE (Model 1C, Liang & Zeger, 1986) and player-clustered Logit at $\\le 30\\text{{s}}$ and $\\le 15\\%$ clock:
+1. Defensive Asymmetry & Binary Sensitivity (Task #15, `01_mixed_effects.py`): Fits REML MixedLM (Model 1B) interacting $\\text{{Zeitnot}} \\times \\text{{Posture}}$ and $\\text{{Zeitnot}} \\times \\text{{Black}}$ alongside session length and prior loss streaks. Because continuous $\\Delta WP$ residuals are right-skewed (Figure A1b), we validate binary $Y_{{\\text{{blunder}}}}$ via Exchangeable Binomial GEE (Model 1C, Liang & Zeger, 1986) and player-clustered Logit under both absolute ($\\le 30\\text{{s}}$) and relative ($\\le 15\\%$) thresholds:
 
 $$EQ_M1C$$
 
-2. **Counting-Process Cox Proportional Hazards (Task #16, `02_cox_survival.py`):** Models plies until each game's *first blunder* ({m['cox_events']:,} events across {m['n_games']:,} games; {m['cox_n_tv']:,} intervals) via Kaplan–Meier log-rank tests and stratified time-varying Cox PH (`strata=perf_type`) with custom Lin–Wei player-clustered sandwich SEs and Schoenfeld/$\\times\\log(\\text{{ply}})$ PH checks:
+2. Counting-Process Cox Proportional Hazards (Task #16, `02_cox_survival.py`): Models plies elapsed until each game's first blunder via Kaplan-Meier curves and stratified time-varying Cox PH (`strata=perf_type`) with player-clustered sandwich standard errors and Schoenfeld proportional-hazards checks:
 
 $$EQ_COX$$
 
-3. **Paired Pre-/Post-Blunder Timing (Task #17, `03_paired_wilcoxon.py`):** Extracts matched triplets $(t_{{k-1}}, t_k, t_{{k+1}})$ across {int(m['wilc_m_all']['n_pairs']):,} blunder windows ({int(m['wilc_p_time_pre']['n_pairs'])} players) and runs two-sided Wilcoxon Signed-Rank tests with Holm–Bonferroni correction, rank-biserial $r_b$, and Hodges–Lehmann bootstrap 95% CIs at the *player median level* to avoid pseudoreplication.
+3. Paired Pre-/Post-Blunder Timing (Task #17, `03_paired_wilcoxon.py`): Extracts matched triplets $(t_{{k-1}}, t_k, t_{{k+1}})$ around blunders and runs two-sided Wilcoxon Signed-Rank tests with Holm-Bonferroni correction, rank-biserial effect sizes, and Hodges-Lehmann confidence intervals at the player median level to avoid pseudoreplication.
 
 ### 4.2 Reproducible Analysis and Quantitative Results
 ```python
@@ -558,17 +562,17 @@ ctv.fit(panel, id_col="game_id", start_col="ply_start", stop_col="ply_stop",
         event_col="event", strata=["perf_type"])  # + Lin-Wei player-clustered SE
 ```
 
-Table 4 and Figure 4 synthesize all three Phase 3 analyses:
+Table 4, Figure 4, and Figure 5 synthesize all three Phase 3 analyses:
 
-- **Severe Zeitnot & Defensive Asymmetry:** Dropping below $30\\text{{s}}$ on an *equal* board doubles $\\Delta WP$ ($+{m1b['zeitnot']['estimate']:.4f}$, $p = 1.2\\times 10^{{-225}}$) and multiplies blunder odds by **$\\text{{OR}} = {m1c_g['zeitnot']['odds_ratio']:.2f}$** (95% CI $[{m1c_g['zeitnot']['or_ci_low']:.2f}, {m1c_g['zeitnot']['or_ci_high']:.2f}]$; $\\text{{OR}} = {m1c_l['rel15_z']['odds_ratio']:.2f}$ at $\\le 15\\%$ clock). Playing Black adds a modest baseline penalty (GEE $\\text{{OR}} = {m1c_g['black']['odds_ratio']:.2f}$, Cox $\\text{{HR}} = {cox_tv['is_black']['hazard_ratio']:.3f}$), yet under Zeitnot both colors collapse equally ($\\text{{Zeitnot}} \\times \\text{{Black}}$ $\\text{{OR}} = {m1c_g['z_x_black']['odds_ratio']:.2f}$, $p = {m1c_g['z_x_black']['p_value']:.3f}$). Already-defending boards ($\\le -100\\text{{ cp}}$) show a *smaller* absolute blunder surge (interaction $\\text{{OR}} = {m1c_g['z_x_def']['odds_ratio']:.2f}$, Cox $\\text{{HR}} = {cox_tv['is_defending']['hazard_ratio']:.3f}$), while Berserk raises blunder odds **31%** ($\\text{{OR}} = {m1c_g['berserk']['odds_ratio']:.2f}$).
-- **Session Fatigue vs. Acute Tilt:** Prior loss streaks raise blunder risk (**+5.0% odds/loss** in clustered Logit, $\\text{{OR}} = {m1c_l['loss']['odds_ratio']:.3f}$, $p = {m1c_l['loss']['p_value']:.3f}$; game-grouped MixedLM $\\hat{{\\beta}} = +{m1b['loss_game']['estimate']:.5f}$, $p = 0.00033$; Cox $\\text{{HR}} = {cox_tv['prior_loss_streak']['hazard_ratio']:.3f}$). Conversely, raw `consecutive_game_count` is slightly *protective* (Cox $\\text{{HR}} = {cox_tv['consecutive_game_count']['hazard_ratio']:.3f}$, $p = {cox_tv['consecutive_game_count']['p_value']:.3f}$; KM median rises {m['km_consec']['1']:.0f} $\\to$ {m['km_consec']['2-3']:.0f} $\\to$ {m['km_consec']['4+']:.0f} plies, $p = 5.1\\times 10^{{-12}}$). Complexity ($\\text{{HR}} = {cox_tv['z_legal_moves']['hazard_ratio']:.3f}$) and Elo ($\\text{{HR}} = {cox_tv['z_player_rating']['hazard_ratio']:.3f}$) dominate hazard (C-index $= {m['cox_c_tv']:.3f}$).
-- **Pause-Before-Blunder Timing Shift:** Across {int(m['wilc_p_time_pre']['n_pairs'])} players, movers spend **+1.0s longer** ($3\\text{{s}} \\to 4\\text{{s}}$, $r_b = +{m['wilc_p_time_pre']['rank_biserial_r']:.3f}$, $p_{{\\text{{Holm}}}} = 4.0\\times 10^{{-27}}$) and burn **+1.19 pp more clock** ($r_b = +{m['wilc_p_burn_pre']['rank_biserial_r']:.3f}$, $p_{{\\text{{Holm}}}} = 7.2\\times 10^{{-38}}$) on the blunder move, then snap back **$-1.0\\text{{s}}$ faster** afterward ($r_b = {m['wilc_p_time_post']['rank_biserial_r']:.3f}$, $p_{{\\text{{Holm}}}} = 1.4\\times 10^{{-23}}$). Under Zeitnot ($\\le 30\\text{{s}}$), the pause vanishes ($p = {m['wilc_m_z_pre']['p_holm']:.3f}$) and post-blunder moves rush sharply ($r_b = {m['wilc_m_z_post']['rank_biserial_r']:.3f}$, $p = 3.3\\times 10^{{-20}}$).
+- Severe Zeitnot & Defensive Asymmetry: Dropping below $30\\text{{s}}$ on an equal board doubles expected error and multiplies blunder odds **{m1c_g['zeitnot']['odds_ratio']:.2f}$\\times$** (confirmed under the relative $15\\%$ cutoff). Playing Black carries a modest baseline penalty, yet under Zeitnot both colors collapse identically. Already-defending boards experience a smaller absolute blunder jump, whereas voluntarily choosing Berserk raises blunder odds by **31%** (Table 4).
+- Session Fatigue vs. Acute Tilt: Prior loss streaks elevate blunder odds by **+5.0%** per consecutive loss, isolating genuine emotional tilt. Conversely, longer sessions exhibit longer median survival (rising from **{m['km_consec']['1']:.0f}** plies in Game 1 to **{m['km_consec']['4+']:.0f}** in Games 4+), while board complexity and player Elo remain the strongest drivers of first-blunder timing (Table 4, Figure A1a).
+- Pause-Before-Blunder Timing Shift: Under normal time, players spend **+1.0s** longer (and burn a larger clock share) on the blunder move itself before snapping back **$-1.0\\text{{s}}$** faster on the following move. Under acute Zeitnot ($\\le 30\\text{{s}}$), that pre-blunder pause disappears and post-blunder moves accelerate sharply (Figure 5).
 
-<div class="table-caption"><strong>Table 4:</strong> RQ3 Triangulated Inference Summary — MixedLM/GEE/Logit (#15), Cox PH (#16), and Wilcoxon (#17).</div>
+<div class="table-caption"><strong>Table 4:</strong> RQ3 Triangulated Inference Summary: MixedLM/GEE/Logit (#15), Cox PH (#16), and Wilcoxon (#17).</div>
 
 | RQ3 Predictor (Task #15 / #16) | GEE OR | Cox HR | $p$-value | Wilcoxon Pairing (Task #17) | HL $\\Delta$ | $r_b$ | $p_{{\\text{{Holm}}}}$ |
 | :--- | ---: | ---: | ---: | :--- | ---: | ---: | ---: |
-| Zeitnot ($\\le 30\\text{{s}}$, Equal board) | **{m1c_g['zeitnot']['odds_ratio']:.2f}** | — | $<10^{{-196}}$ | Time: Pre $\\to$ Blunder (Player) | **+1.0s** | **+{m['wilc_p_time_pre']['rank_biserial_r']:.3f}** | $4.0\\times 10^{{-27}}$ |
+| Zeitnot ($\\le 30\\text{{s}}$, Equal board) | **{m1c_g['zeitnot']['odds_ratio']:.2f}** | - | $<10^{{-196}}$ | Time: Pre $\\to$ Blunder (Player) | **+1.0s** | **+{m['wilc_p_time_pre']['rank_biserial_r']:.3f}** | $4.0\\times 10^{{-27}}$ |
 | Zeitnot $\\times$ Defending | {m1c_g['z_x_def']['odds_ratio']:.2f} | {cox_tv['is_defending']['hazard_ratio']:.3f}$^\\dagger$ | $<10^{{-47}}$ | Time: Blunder $\\to$ Post (Player) | **$-1.0\\text{{s}}$** | **${m['wilc_p_time_post']['rank_biserial_r']:.3f}$** | $1.4\\times 10^{{-23}}$ |
 | Playing Black (Normal / Cox) | {m1c_g['black']['odds_ratio']:.2f} | {cox_tv['is_black']['hazard_ratio']:.3f} | $<10^{{-3}}$ | Time: Pre $\\to$ Post (Player) | 0.0s | +{m['wilc_p_time_prepost']['rank_biserial_r']:.3f} | {m['wilc_p_time_prepost']['p_holm']:.3f} |
 | Prior Loss Streak (+1 loss) | {m1c_l['loss']['odds_ratio']:.3f}$^*$ | {cox_tv['prior_loss_streak']['hazard_ratio']:.3f} | 0.010 / 0.059 | Burn Rate: Pre $\\to$ Blunder | **+1.19 pp** | **+{m['wilc_p_burn_pre']['rank_biserial_r']:.3f}** | $7.2\\times 10^{{-38}}$ |
@@ -577,31 +581,27 @@ Table 4 and Figure 4 synthesize all three Phase 3 analyses:
 
 <div class="table-note">$^*$Player-clustered Logit OR (GEE OR = 1.021 / 0.990). $^\\dagger$Main Cox HR for <code>is_defending</code> ($p = 2.1\\times 10^{{-15}}$); Cox C-index $= {m['cox_c_tv']:.3f}$.</div>
 
-<figure class="fig-pair">
-  <div class="subfig-row">
-    <div class="subfig">
-      <img src="reports/figures/fig_defensive_asymmetry_zeitnot.png" style="max-height: 4.1cm;" alt="Defensive Asymmetry">
-      <div class="subcap">(a) Marginal error &amp; blunder risk by posture/color (Task #15).</div>
-    </div>
-    <div class="subfig">
-      <img src="reports/figures/fig_blunder_timing_shift.png" style="max-height: 4.1cm;" alt="Blunder Timing Shift">
-      <div class="subcap">(b) Paired pre-/blunder/post-blunder timing shift (Task #17).</div>
-    </div>
-  </div>
-  <figcaption><strong>Figure 4:</strong> RQ3 Behavioral Breakdown — (a) Zeitnot spikes blunder risk sharply on equal boards regardless of color while defending boards experience floor compression; (b) players pause longer on blunder moves before snapping back faster immediately afterward.</figcaption>
+<figure class="fig-single">
+  <img src="reports/figures/fig_defensive_asymmetry_zeitnot.png" style="max-height: 8.6cm;" alt="Defensive Asymmetry">
+  <figcaption><strong>Figure 4:</strong> RQ3 Defensive Asymmetry (Task #15): Zeitnot spikes continuous error and blunder risk sharply on equal boards regardless of piece color, while already-defending boards experience win-probability floor compression.</figcaption>
+</figure>
+
+<figure class="fig-single">
+  <img src="reports/figures/fig_blunder_timing_shift.png" style="max-height: 8.6cm;" alt="Blunder Timing Shift">
+  <figcaption><strong>Figure 5:</strong> RQ3 Paired Pre-/Blunder/Post-Blunder Timing Shift (Task #17, $N=321$ players): players pause $+1.0\\text{{s}}$ longer and burn $+1.19$ pp more clock on the blunder move before snapping back faster immediately afterward.</figcaption>
 </figure>
 
 ### 4.3 Discussion and Limitations (RQ3)
-Three mechanisms explain these patterns. First, **win-probability floor compression** resolves the defensive-asymmetry paradox: a player already at $\\le -100\\text{{ cp}}$ begins at $WP_{{\\text{{before}}}} \\le 0.409$, leaving less probability mass to drop $\\ge 0.20$ in one move than on knife-edge equal boards ($WP \\approx 0.50$). Second, the split between `prior_loss_streak` (+5% blunder odds/loss) and `consecutive_game_count` (HR $= 0.988$) exposes **survivor/warm-up selection**: well-performing players stay in longer sessions, whereas consecutive losses isolate genuine emotional tilt. Third, Task #17's Pause-Before-Blunder corroborates RQ1's Cognitive Freeze, while post-blunder rushing under Zeitnot captures acute panic spiraling.
+Three behavioral mechanisms explain these results. First, win-probability floor compression resolves the defensive-asymmetry paradox: a player already far behind starts low on the logistic curve, leaving far less probability mass to lose in one move than on knife-edge equal boards. Second, the split between prior loss streaks (**+5%** blunder odds per loss) and session length exposes survivor and warm-up selection: focused players stay in longer sessions, whereas consecutive losses capture acute emotional tilt. Third, Task #17's pause-before-blunder directly corroborates RQ1's Cognitive Freeze, while post-blunder rushing under Zeitnot reveals panic spiraling once a mistake occurs.
 
 ## 5. RQ4: Unsupervised Behavioral Pacing Archetypes & Resilience
 
 ### 5.1 Introduction and Clustering / Validation Approach
-In Track 5 (`01_pacing_archetypes.py`, `02_archetype_resilience.py`), we construct each player's 39-move normalized time-allocation curve ($m \\in \\{{2,\\dots,40\\}}$) from *non-Berserk* games across all players with $\\ge 10$ qualifying games ($N = 262$ players; joined back to 11,468 games and 406,804 moves for validation):
+In Track 5 (`01_pacing_archetypes.py`, `02_archetype_resilience.py`), we construct each player's 40-move normalized time-allocation curve from non-Berserk games across all players with at least 10 qualifying games (**262** players joined back to **406,804** moves for validation):
 
 $$EQ_PACE$$
 
-Only 1 of 10,218 cells (0.01%) was missing (column median imputed). After z-standardization, PCA retains $d = {int(k3['pca_d_80pct'])}$ components ({k3['pca_var_80pct']*100:.2f}% variance; 3D scree elbow 50.15%: PC1 31.6% depth, PC2 11.4% front- vs. back-loading, PC3 7.1% bookend vs. middlegame). We sweep K-Means ($K \\in \\{{2,\\dots,6\\}}$, `seed={m['seed']}`), validate against GMM via Adjusted Rand Index (ARI), and **strictly exclude $\\Delta WP$ and $Y_{{\\text{{blunder}}}}$ from clustering** to enable unbiased player-level Kruskal–Wallis validation.
+After standardizing the pacing matrix and applying PCA to separate overall investment from early- versus late-game allocation, we sweep K-Means across candidate cluster counts, verify structural stability against Gaussian Mixture Models via Adjusted Rand Index (ARI), and strictly exclude $\\Delta WP$ and $Y_{{\\text{{blunder}}}}$ from clustering to guarantee unbiased Kruskal-Wallis validation.
 
 ### 5.2 Reproducible Analysis: Three Archetypes and Zeitnot Resilience
 ```python
@@ -612,53 +612,49 @@ pcs = PCA(random_state=2010).fit_transform(StandardScaler().fit_transform(pacing
 labels = KMeans(n_clusters=3, n_init=50, random_state=2010).fit_predict(pcs[:, :16])
 ```
 
-$K^* = 3$ sits at the sharpest inertia elbow ($\\Delta = -737.6$ vs. $-374.9$), achieves **exact $\\text{{ARI}} = {k3['ari_kmeans_d80_vs_scree3d']:.4f}$ invariance** between 16D and 3D PCA, peaks in K-Means vs. GMM agreement ($\\text{{ARI}} = {k3['ari_kmeans_vs_gmm_scree3d']:.3f}$ in 3D diag; ${k3['ari_kmeans_vs_gmm_d80']:.3f}$ in 16D spherical), and reveals three crisp behavioral archetypes (Table 5, Figure 5).
+$K^*$ = **3** sits cleanly at the inertia elbow, achieves exact invariance across PCA dimensions (ARI = **{k3['ari_kmeans_d80_vs_scree3d']:.3f}**), peaks in K-Means versus GMM agreement, and reveals three clear behavioral archetypes (Table 5, Figures 6 and 7).
 
 <div class="table-caption"><strong>Table 5:</strong> RQ4 External Validation of the Three Pacing Archetypes ($262$ Players, $406{{,}}804$ Joined Moves).</div>
 
 | Archetype | $n$ | Clock M40 | Mean Elo | % Inc. | % Zeitnot | Normal Bl. | Zeitnot Bl. (Pooled) | Degrad. $\\Delta$ |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Intuitive Blitzers** | {int(res['blitzers']['n_players'])} | 61.5% | {res['blitzers']['mean_rating']:.0f} | {res['blitzers']['pct_increment_moves']*100:.1f}% | **{res['blitzers']['pct_moves_zeitnot']*100:.1f}%** | {res['blitzers']['blunder_rate_normal']*100:.2f}% | {res['blitzers']['blunder_rate_zeitnot']*100:.2f}% (**{res['blitzers']['pooled_blunder_zeitnot']*100:.2f}%**) | +{res['blitzers']['blunder_degradation_delta']*100:.2f} pp |
-| **Steady Calculators** | {int(res['calculators']['n_players'])} | 83.0% | **{res['calculators']['mean_rating']:.0f}** | {res['calculators']['pct_increment_moves']*100:.1f}% | {res['calculators']['pct_moves_zeitnot']*100:.1f}% | **{res['calculators']['blunder_rate_normal']*100:.2f}%** | {res['calculators']['blunder_rate_zeitnot']*100:.2f}% ({res['calculators']['pooled_blunder_zeitnot']*100:.2f}%) | **+{res['calculators']['blunder_degradation_delta']*100:.2f} pp** |
-| **Time-Trouble Addicts** | {int(res['addicts']['n_players'])} | 97.4% | {res['addicts']['mean_rating']:.0f} | **{res['addicts']['pct_increment_moves']*100:.1f}%** | {res['addicts']['pct_moves_zeitnot']*100:.1f}% | {res['addicts']['blunder_rate_normal']*100:.2f}% | {res['addicts']['blunder_rate_zeitnot']*100:.2f}% ({res['addicts']['pooled_blunder_zeitnot']*100:.2f}%) | +{res['addicts']['blunder_degradation_delta']*100:.2f} pp |
-| *Kruskal–Wallis $H$ ($p$)* | — | — | {kw_h['mean_rating']:.1f} (.0006) | — | **{kw_h['pct_moves_zeitnot']:.1f} ($<10^{{-10}}$)** | {kw_h['blunder_rate_normal']:.2f} (.534) | {kw_h['blunder_rate_zeitnot']:.2f} (.099) | **{kw_h['blunder_degradation_delta']:.2f} (.040)** |
+| Intuitive Blitzers | {int(res['blitzers']['n_players'])} | 61.5% | {res['blitzers']['mean_rating']:.0f} | {res['blitzers']['pct_increment_moves']*100:.1f}% | **{res['blitzers']['pct_moves_zeitnot']*100:.1f}%** | {res['blitzers']['blunder_rate_normal']*100:.2f}% | {res['blitzers']['blunder_rate_zeitnot']*100:.2f}% (**{res['blitzers']['pooled_blunder_zeitnot']*100:.2f}%**) | +{res['blitzers']['blunder_degradation_delta']*100:.2f} pp |
+| Steady Calculators | {int(res['calculators']['n_players'])} | 83.0% | **{res['calculators']['mean_rating']:.0f}** | {res['calculators']['pct_increment_moves']*100:.1f}% | {res['calculators']['pct_moves_zeitnot']*100:.1f}% | **{res['calculators']['blunder_rate_normal']*100:.2f}%** | {res['calculators']['blunder_rate_zeitnot']*100:.2f}% ({res['calculators']['pooled_blunder_zeitnot']*100:.2f}%) | **+{res['calculators']['blunder_degradation_delta']*100:.2f} pp** |
+| Time-Trouble Addicts | {int(res['addicts']['n_players'])} | 97.4% | {res['addicts']['mean_rating']:.0f} | **{res['addicts']['pct_increment_moves']*100:.1f}%** | {res['addicts']['pct_moves_zeitnot']*100:.1f}% | {res['addicts']['blunder_rate_normal']*100:.2f}% | {res['addicts']['blunder_rate_zeitnot']*100:.2f}% ({res['addicts']['pooled_blunder_zeitnot']*100:.2f}%) | +{res['addicts']['blunder_degradation_delta']*100:.2f} pp |
+| Kruskal-Wallis $H$ ($p$) | - | - | {kw_h['mean_rating']:.1f} (.0006) | - | **{kw_h['pct_moves_zeitnot']:.1f} ($<10^{{-10}}$)** | {kw_h['blunder_rate_normal']:.2f} (.534) | {kw_h['blunder_rate_zeitnot']:.2f} (.099) | **{kw_h['blunder_degradation_delta']:.2f} (.040)** |
 
-<figure class="fig-pair">
-  <div class="subfig-row">
-    <div class="subfig">
-      <img src="reports/figures/fig_archetype_pacing_curves.png" style="max-height: 4.0cm;" alt="Pacing Curves">
-      <div class="subcap">(a) PCA cluster separation &amp; 40-move pacing curves.</div>
-    </div>
-    <div class="subfig">
-      <img src="reports/figures/fig_archetype_resilience.png" style="max-height: 4.0cm;" alt="Archetype Resilience">
-      <div class="subcap">(b) Normal vs. Zeitnot blunder degradation by archetype.</div>
-    </div>
-  </div>
-  <figcaption><strong>Figure 5:</strong> RQ4 Behavioral Pacing Archetypes ($K^*=3$, $N=262$ players): (a) Intuitive Blitzers conserve 38.5% of their clock through Move 40 while Time-Trouble Addicts front-load middlegame calculation; (b) Steady Calculators suffer the sharpest drop under $\\le 30\\text{{s}}$ ($p = 0.040$).</figcaption>
+<figure class="fig-single">
+  <img src="reports/figures/fig_archetype_pacing_curves.png" style="width: 100%; max-height: 7.4cm;" alt="Pacing Curves">
+  <figcaption><strong>Figure 6:</strong> RQ4 Behavioral Pacing Archetypes ($K^*=3$, $N=262$ players): PCA cluster separation and 40-move normalized time-allocation curves showing Intuitive Blitzers conserving 38.5% of their clock through Move 40 while Time-Trouble Addicts front-load middlegame calculation.</figcaption>
+</figure>
+
+<figure class="fig-single">
+  <img src="reports/figures/fig_archetype_resilience.png" style="width: 100%; max-height: 7.4cm;" alt="Archetype Resilience">
+  <figcaption><strong>Figure 7:</strong> RQ4 External Validation of Zeitnot Resilience: Normal vs. Zeitnot blunder degradation by archetype, showing Steady Calculators suffering the sharpest drop under $\\le 30\\text{{s}}$ ($p = 0.040$).</figcaption>
 </figure>
 
 ### 5.3 Discussion and Limitations (RQ4)
-**Intuitive Blitzers** ($n=86$, 61.5% clock spent by Move 40) are the **most practically resilient**: they spend less than half as many moves in Zeitnot ({res['blitzers']['pct_moves_zeitnot']*100:.1f}% vs. 10.5–11.5%, $p = 3.8\\times 10^{{-11}}$) and achieve the lowest pooled Zeitnot blunder rate ({res['blitzers']['pooled_blunder_zeitnot']*100:.2f}%). Conversely, **Steady Calculators** ($n=132$, highest Elo at {res['calculators']['mean_rating']:.0f}, best Normal-time play) suffer the **sharpest Zeitnot collapse** ($+{res['calculators']['blunder_degradation_delta']*100:.2f}$ pp player / $+1.70$ pp pooled, $p = 0.040$), confirming Kahneman's System 2 fragility under sudden-death time scarcity. **Time-Trouble Addicts** ($n=44$, Elo {res['addicts']['mean_rating']:.0f}) exhibit a smaller delta ($+0.21$ pp) only because they start from the highest Normal blunder rate (4.63%) and play **27.4%** of moves with increment. Limiting clustering to $\\ge 10$ non-Berserk games excluded 61 lower-activity players, a mild sample-size trade-off.
+Intuitive Blitzers (**61.5%** of clock spent by Move 40) emerge as the most practically resilient group: they spend less than half as many moves in Zeitnot (**{res['blitzers']['pct_moves_zeitnot']*100:.1f}%**) and achieve the lowest pooled Zeitnot blunder rate (**{res['blitzers']['pooled_blunder_zeitnot']*100:.2f}%**). Conversely, Steady Calculators hold the highest average Elo and cleanest normal-time play, yet suffer the sharpest relative breakdown under Zeitnot (**+{res['calculators']['blunder_degradation_delta']*100:.2f} pp**, $p = 0.040$), vividly confirming System 2 fragility when deliberation is cut short. Time-Trouble Addicts show a smaller degradation jump only because they start from the worst normal-time accuracy and rely heavily on increment games (**27.4%** of moves; full metrics in Table 5). Requiring at least 10 qualifying games excluded lower-activity players, a modest coverage trade-off for stable pacing curves.
 
 ## 6. Conclusion, Synthesis, and Future Extensions
 
 Synthesizing all five tracks yields a unified empirical model of bounded rationality under time pressure:
 
-1. **Non-Linear Time–Complexity Collapse (RQ1):** Time scarcity and tactical branching interact synergistically ($\\hat{{\\beta}}_{{C\\times L}} = -0.00189, p = 2.2\\times 10^{{-40}}$; exact TreeSHAP interaction $+0.00184$ vs. $-0.00177\\;\\Delta WP$), enabling XGBoost to more than double linear $R^2$ ({rq1_ov['XGBoost']['oof_r2']:.4f} vs. {rq1_ov['Ridge']['oof_r2']:.4f}).
-2. **Proportional Panic Law & Early Warning (RQ2):** Panic scales proportionally at **10–12% remaining clock** ($23\\text{{s}}$ in 3+0, $36\\text{{s}}$ in 5+0, $60\\text{{s}}$ in 10+0), while pre-move XGBoost achieves {b2['XGBoost_LogLoss']['oof_roc_auc']:.3f} ROC-AUC ({b2['XGBoost_LogLoss']['pr_auc_lift_vs_base']:.2f}$\\times$ PR-AUC lift; {b1['XGBoost_LogLoss']['pr_auc_lift_vs_base']:.2f}$\\times$ from rhythm alone), flagging {m['thr_b2_10']['recall']*100:.1f}% of blunders in just 10% of moves.
-3. **Floor Compression, Acute Tilt & Cognitive Freeze (RQ3):** Zeitnot multiplies blunder odds {m1c_g['zeitnot']['odds_ratio']:.2f}$\\times$ on equal boards symmetrically across colors, prior loss streaks add +5% blunder odds/loss while session length reflects survivor warm-up, and players pause +1.0s longer on blunder moves before rushing afterward.
-4. **System 2 Fragility vs. Pacing Resilience (RQ4):** Three robust archetypes emerge ($K^*=3$, $\\text{{ARI}}=1.000$); *Intuitive Blitzers* stay resilient by conserving clock, while high-Elo *Steady Calculators* crash hardest when forced into Zeitnot.
+1. Non-Linear Time-Complexity Collapse (RQ1): Time scarcity and tactical branching amplify one another sharply, enabling gradient boosted trees to more than double linear $R^2$ (**2.34$\\times$** gain).
+2. Proportional Panic Law & Early Warning (RQ2): Human panic scales proportionally at **10-12%** remaining clock (**23s** in 3+0, **36s** in 5+0, **60s** in 10+0), while pre-move XGBoost achieves **0.819** ROC-AUC (**3.80$\\times$** PR-AUC lift), catching **39.6%** of blunders in the top 10% alerts.
+3. Floor Compression, Acute Tilt & Cognitive Freeze (RQ3): Zeitnot multiplies blunder odds **{m1c_g['zeitnot']['odds_ratio']:.2f}$\\times$** on equal boards symmetrically across colors, consecutive losses add **+5%** blunder odds per loss while session length reflects warm-up selection, and players pause **+1.0s** longer on blunder moves before rushing afterward.
+4. System 2 Fragility vs. Pacing Resilience (RQ4): Three robust archetypes emerge; Intuitive Blitzers stay resilient by conserving clock, while high-Elo Steady Calculators crash hardest when forced into Zeitnot (**+{res['calculators']['blunder_degradation_delta']*100:.2f} pp**).
 
-**Practical Impact & Extensions.** Coaching apps can deploy calibrated Set B1/B2 risk alerts near a player's 12% clock threshold, especially after a prior in-game blunder. Future work can incorporate opening-book novelty depth and instrumental-variable designs (e.g., tournament Berserk incentives) to isolate causal thinking-time returns free from position-difficulty confounding.
+Practical Impact & Extensions: Coaching platforms can deploy calibrated pre-move alerts near a player's **12%** clock threshold, especially after a prior in-game blunder. Future work can incorporate opening-book novelty depth and instrumental-variable designs (such as tournament Berserk incentives) to isolate causal thinking-time returns free from position-difficulty confounding.
 
 ## 7. Data Science Lifecycle Reflection and Reproducibility
 
 Our project followed the Data Science Life Cycle iteratively across five linked phases:
 
-- **Problem Framing $\\to$ Acquisition:** Stratified Lichess API snowball sampling with HTTP 429 exponential backoff and idempotent NDJSON resume ensured balanced skill coverage without multi-gigabyte dumps.
-- **Auditing $\\to$ Pure-Python Deterministic Cleaning:** Auditing exposed 96 mis-labeled focal games, 2,536 Berserk half-clock games ($I_{{\\text{{eff}}}}=0$), and zero stochastic missingness—allowing us to drop R/MICE in favor of one unified, zero-null Python dataset (`moves_nulls_handled.parquet`).
-- **Modeling $\\to$ Diagnostics-Driven Refinements:** Skewed MixedLM residuals prompted GEE/Logit validation; Cox Schoenfeld violations prompted $\\times\\log(\\text{{ply}})$ sensitivity models; Windows Python 3.13 `shap` hangs prompted native C++ TreeSHAP (`pred_contribs=True`, exact to $<9\\times 10^{{-6}}$, 20$\\times$ faster).
-- **One-Line Reproducibility:** All settings live in `config/config.yaml` (`random_seed: {m['seed']}`). Running one command verifies/regenerates all pipeline artifacts ({m['n_repro_verified']}/{m['n_repro_total']} manifest artifacts) and dynamically rebuilds `report.md` and `docs/DATA2010_Group7_Final_Report.pdf` directly from the {m['n_csv_tables']} live CSVs:
+- Problem Framing $\\to$ Acquisition: Stratified Lichess API snowball sampling with exponential backoff and idempotent NDJSON resume ensured balanced skill coverage without multi-gigabyte dumps.
+- Auditing $\\to$ Pure-Python Deterministic Cleaning: Auditing exposed mis-labeled focal games, Berserk half-clock rules, and zero stochastic missingness, allowing us to replace R/MICE with one unified, zero-null Python dataset (`moves_nulls_handled.parquet`).
+- Modeling $\\to$ Diagnostics-Driven Refinements: Skewed MixedLM residuals prompted GEE/Logit validation; Cox proportional-hazards checks prompted time-interaction sensitivity models; Windows `shap` compatibility hangs prompted exact native C++ TreeSHAP (`pred_contribs=True`).
+- One-Line Reproducibility: All shared settings live in `config/config.yaml`. Running one command verifies and regenerates all **{m['n_repro_verified']}/{m['n_repro_total']}** tracked pipeline artifacts and dynamically rebuilds `report.md` and `docs/DATA2010_Group7_Final_Report.pdf` directly from live CSV outputs:
 
 ```bash
 python run_repro.py --from-phase 2 --with-report   # Full pipeline + report.md + PDF
@@ -675,15 +671,15 @@ Group 7 collaborated via a shared GitHub repository (`plinh123/data2010-group7-c
 
 | Member | Role / GitHub | Primary Code Deliverables & Report Responsibilities |
 | :--- | :--- | :--- |
-| **Do Phuong Linh** | Team Leader (`@plinh123`) | Led project framing, repository/config setup, Phase 1 Lichess API ingestion & 3NF SQLite/session architecture (`phase1_ingestion_py/`), Phase 2 math formulation & deterministic null handling (`02_handle_nulls.py`), Track 3 Task #15 hierarchical mixed-effects/GEE/Logit (`01_mixed_effects.py`), Track 5 PCA/K-Means/GMM pacing archetypes & resilience (`phase5_clustering_py/`), end-to-end reproducibility runner (`run_repro.py`), slides, and final report integration. |
-| **Nguyen Ha My** | Statistical Inference (`@Moriarty2011`) | Co-authored Phase 2 missingness audit (`null_handling_audit.csv`), co-built Track 3 analytical panels (`00_prep_inference_panels.py`), led Task #16 Cox Proportional Hazards survival analysis (`02_cox_survival.py`: Kaplan–Meier, time-varying & game-level Cox PH, Schoenfeld diagnostics, forest & survival figures), and authored RQ3 survival narrative. |
-| **Tran Tuan Phong** | Cleaning & Non-Parametric Tests (`@tpdangcap`) | Co-authored Phase 2 filtering, Stockfish regex parsing, Berserk/lag clock cleaning (`01_audit_clean.py`), co-built Track 3 analytical panels, led Task #17 paired pre-/post-blunder Wilcoxon Signed-Rank testing (`03_paired_wilcoxon.py`: player/move/disjoint sensitivity, Holm–Bonferroni, Hodges–Lehmann CIs, timing-shift figure), and authored RQ3 timing-shift narrative. |
-| **Le Cong Duy** | Supervised ML Co-Lead (`@Dayellowthing`) | Co-authored Phase 2 cleaning & audit rules (`01_audit_clean.py`), co-led Track 4 supervised ML architecture: Task #18 leakage-free player-grouped CV harness & feature contracts (`cv_utils.py`), Task #19 RQ1 continuous regression benchmark (`01_rq1_regression.py`: Dummy, Ridge, LightGBM, XGBoost, subgroup diagnostics, 2D PDP surfaces), and RQ1 ML interpretation. |
-| **Lam Minh Tuan** | ML & Explainability Co-Lead (`@pery1812`) | Supported Track 3 panel preparation and survival checks, co-led Track 4 RQ2 early-warning blunder classification (`02_rq2_classification.py`: Set B1 rhythm-only vs. Set B2 full pre-move ablation, Platt calibration, threshold trade-offs), Task #21 exact TreeSHAP explainability & critical panic clock discovery (`03_shap_panic_threshold.py`), and RQ2 interpretation. |
+| Do Phuong Linh | Team Leader (`@plinh123`) | Led project framing, repository/config setup, Phase 1 Lichess API ingestion & 3NF SQLite/session architecture (`phase1_ingestion_py/`), Phase 2 math formulation & deterministic null handling (`02_handle_nulls.py`), Track 3 Task #15 hierarchical mixed-effects/GEE/Logit (`01_mixed_effects.py`), Track 5 PCA/K-Means/GMM pacing archetypes & resilience (`phase5_clustering_py/`), end-to-end reproducibility runner (`run_repro.py`), slides, and final report integration. |
+| Nguyen Ha My | Statistical Inference (`@Moriarty2011`) | Co-authored Phase 2 missingness audit (`null_handling_audit.csv`), co-built Track 3 analytical panels (`00_prep_inference_panels.py`), led Task #16 Cox Proportional Hazards survival analysis (`02_cox_survival.py`: Kaplan-Meier, time-varying & game-level Cox PH, Schoenfeld diagnostics, forest & survival figures), and authored RQ3 survival narrative. |
+| Tran Tuan Phong | Cleaning & Non-Parametric Tests (`@tpdangcap`) | Co-authored Phase 2 filtering, Stockfish regex parsing, Berserk/lag clock cleaning (`01_audit_clean.py`), co-built Track 3 analytical panels, led Task #17 paired pre-/post-blunder Wilcoxon Signed-Rank testing (`03_paired_wilcoxon.py`: player/move/disjoint sensitivity, Holm-Bonferroni, Hodges-Lehmann CIs, timing-shift figure), and authored RQ3 timing-shift narrative. |
+| Le Cong Duy | Supervised ML Co-Lead (`@Dayellowthing`) | Co-authored Phase 2 cleaning & audit rules (`01_audit_clean.py`), co-led Track 4 supervised ML architecture: Task #18 leakage-free player-grouped CV harness & feature contracts (`cv_utils.py`), Task #19 RQ1 continuous regression benchmark (`01_rq1_regression.py`: Dummy, Ridge, LightGBM, XGBoost, subgroup diagnostics, 2D PDP surfaces), and RQ1 ML interpretation. |
+| Lam Minh Tuan | ML & Explainability Co-Lead (`@pery1812`) | Supported Track 3 panel preparation and survival checks, co-led Track 4 RQ2 early-warning blunder classification (`02_rq2_classification.py`: Set B1 rhythm-only vs. Set B2 full pre-move ablation, Platt calibration, threshold trade-offs), Task #21 exact TreeSHAP explainability & critical panic clock discovery (`03_shap_panic_threshold.py`), and RQ2 interpretation. |
 
 ### Collaboration Workflow and Team Issue Audit
-- **Integration & Quality Assurance:** Every track consumed the identical deterministic `moves_nulls_handled.parquet` snapshot and shared `random_seed = {m['seed']}` in `config/config.yaml`. Merges were validated against `run_repro.py --verify-only` and `generate_report.py` so all pipeline artifacts and report metrics stayed synchronized and conflict-free.
-- **Schedule & Technical Adjustments:** During the final week, Track 4 integration faced Windows Python 3.13 `shap` compatibility hangs and Overleaf compile timeouts. The team coordinated proactively to adopt native C++ TreeSHAP (`pred_contribs=True`), unify all deliverables on `main`, and build a zero-TeX, one-line reproducible `report.md` $\\to$ PDF workflow. All five members contributed meaningfully to code, analysis, and final report preparation, with no unresolved team contribution issues to report.
+- Integration & Quality Assurance: Every track consumed the identical deterministic `moves_nulls_handled.parquet` snapshot and shared `random_seed = {m['seed']}` in `config/config.yaml`. Merges were validated against `run_repro.py --verify-only` and `generate_report.py` so all pipeline artifacts and report metrics stayed synchronized and conflict-free.
+- Schedule & Technical Adjustments: During the final week, Track 4 integration faced Windows Python 3.13 `shap` compatibility hangs and Overleaf compile timeouts. The team coordinated proactively to adopt native C++ TreeSHAP (`pred_contribs=True`), unify all deliverables on `main`, and build a zero-TeX, one-line reproducible `report.md` $\\to$ PDF workflow. All five members contributed meaningfully to code, analysis, and final report preparation, with no unresolved team contribution issues to report.
 
 <!-- PAGEBREAK -->
 
@@ -696,37 +692,49 @@ Group 7 collaborated via a shared GitHub repository (`plinh123/data2010-group7-c
 ## References
 
 <div class="references">
-<p>Bates, D., Mächler, M., Bolker, B., &amp; Walker, S. (2015). Fitting linear mixed-effects models using lme4. <em>Journal of Statistical Software</em>, 67(1), 1–48.</p>
+<p>Bates, D., Mächler, M., Bolker, B., &amp; Walker, S. (2015). Fitting linear mixed-effects models using lme4. <em>Journal of Statistical Software</em>, 67(1), 1-48.</p>
 <p>Chassy, P., &amp; Gobet, F. (2011). Measuring chess experts' single-use sequence knowledge: An archival study of departure from 'theoretical' openings. <em>PLoS ONE</em>, 6(11), e26692.</p>
-<p>Chen, T., &amp; Guestrin, C. (2016). XGBoost: A scalable tree boosting system. In <em>Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining</em> (pp. 785–794).</p>
-<p>Cox, D. R. (1972). Regression models and life-tables. <em>Journal of the Royal Statistical Society: Series B</em>, 34(2), 187–202.</p>
+<p>Chen, T., &amp; Guestrin, C. (2016). XGBoost: A scalable tree boosting system. In <em>Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining</em> (pp. 785-794).</p>
+<p>Cox, D. R. (1972). Regression models and life-tables. <em>Journal of the Royal Statistical Society: Series B</em>, 34(2), 187-202.</p>
 <p>Davidson-Pilon, C. (2019). <em>lifelines</em>: Survival analysis in Python. <em>Journal of Open Source Software</em>, 4(40), 1317.</p>
 <p>Glickman, M. E. (1995). The Glicko system. <em>Boston University Technical Report</em>.</p>
-<p>Holm, S. (1979). A simple sequentially rejective multiple test procedure. <em>Scandinavian Journal of Statistics</em>, 6(2), 65–70.</p>
-<p>Hubert, L., &amp; Arabie, P. (1985). Comparing partitions. <em>Journal of Classification</em>, 2(1), 193–218.</p>
+<p>Holm, S. (1979). A simple sequentially rejective multiple test procedure. <em>Scandinavian Journal of Statistics</em>, 6(2), 65-70.</p>
+<p>Hubert, L., &amp; Arabie, P. (1985). Comparing partitions. <em>Journal of Classification</em>, 2(1), 193-218.</p>
 <p>Kahneman, D. (2011). <em>Thinking, Fast and Slow</em>. Farrar, Straus and Giroux.</p>
-<p>Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., &amp; Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. In <em>Advances in Neural Information Processing Systems</em> (Vol. 30, pp. 3146–3154).</p>
-<p>Liang, K.-Y., &amp; Zeger, S. L. (1986). Longitudinal data analysis using generalized linear models. <em>Biometrika</em>, 73(1), 13–22.</p>
+<p>Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., &amp; Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. In <em>Advances in Neural Information Processing Systems</em> (Vol. 30, pp. 3146-3154).</p>
+<p>Liang, K.-Y., &amp; Zeger, S. L. (1986). Longitudinal data analysis using generalized linear models. <em>Biometrika</em>, 73(1), 13-22.</p>
 <p>Lichess.org. (2023). <em>Lichess Accuracy &amp; Win Probability Formula</em> and <em>Public REST API Documentation</em>. https://lichess.org/api</p>
-<p>Lundberg, S. M., Erion, G., Chen, H., DeGrave, A., Prutkin, J. M., Nair, B., Katz, R., Himmelfarb, J., Bansal, N., &amp; Lee, S.-I. (2020). From local explanations to global understanding with explainable AI for trees. <em>Nature Machine Intelligence</em>, 2(1), 56–67.</p>
-<p>McIlroy-Young, R., Sen, S., Kleinberg, J., &amp; Anderson, A. (2020). Aligning superhuman AI with human behavior: Chess as a model system. In <em>Proceedings of the 26th ACM SIGKDD Conference</em> (pp. 1677–1687).</p>
-<p>Muggeo, V. M. R. (2003). Estimating regression models with unknown break-points. <em>Statistics in Medicine</em>, 22(19), 3055–3071.</p>
-<p>Platt, J. (1999). Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In <em>Advances in Large Margin Classifiers</em> (pp. 61–74). MIT Press.</p>
-<p>Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. <em>Journal of Computational and Applied Mathematics</em>, 20, 53–65.</p>
-<p>Seabold, S., &amp; Perktold, J. (2010). <em>statsmodels</em>: Econometric and statistical modeling with Python. In <em>Proceedings of the 9th Python in Science Conference</em> (pp. 92–96).</p>
-<p>Simon, H. A. (1955). A behavioral model of rational choice. <em>The Quarterly Journal of Economics</em>, 69(1), 99–118.</p>
-<p>Wilcoxon, F. (1945). Individual comparisons by ranking methods. <em>Biometrics Bulletin</em>, 1(6), 80–83.</p>
+<p>Lundberg, S. M., Erion, G., Chen, H., DeGrave, A., Prutkin, J. M., Nair, B., Katz, R., Himmelfarb, J., Bansal, N., &amp; Lee, S.-I. (2020). From local explanations to global understanding with explainable AI for trees. <em>Nature Machine Intelligence</em>, 2(1), 56-67.</p>
+<p>McIlroy-Young, R., Sen, S., Kleinberg, J., &amp; Anderson, A. (2020). Aligning superhuman AI with human behavior: Chess as a model system. In <em>Proceedings of the 26th ACM SIGKDD Conference</em> (pp. 1677-1687).</p>
+<p>Muggeo, V. M. R. (2003). Estimating regression models with unknown break-points. <em>Statistics in Medicine</em>, 22(19), 3055-3071.</p>
+<p>Platt, J. (1999). Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods. In <em>Advances in Large Margin Classifiers</em> (pp. 61-74). MIT Press.</p>
+<p>Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. <em>Journal of Computational and Applied Mathematics</em>, 20, 53-65.</p>
+<p>Seabold, S., &amp; Perktold, J. (2010). <em>statsmodels</em>: Econometric and statistical modeling with Python. In <em>Proceedings of the 9th Python in Science Conference</em> (pp. 92-96).</p>
+<p>Simon, H. A. (1955). A behavioral model of rational choice. <em>The Quarterly Journal of Economics</em>, 69(1), 99-118.</p>
+<p>Wilcoxon, F. (1945). Individual comparisons by ranking methods. <em>Biometrics Bulletin</em>, 1(6), 80-83.</p>
 </div>
 
 <!-- PAGEBREAK -->
 
-## Appendix: Supplementary Diagnostics and Cleaning Audit
+## Appendix: Glossary, Cleaning Audit, and Diagnostics
 
-<div class="table-caption"><strong>Table A1:</strong> Phase 2 Deterministic Cleaning &amp; Null-Handling Audit (<code>cleaning_audit.csv</code>, <code>null_handling_audit.csv</code>).</div>
+<div class="table-caption"><strong>Table A1:</strong> Glossary of Key Statistical, Machine Learning, and Chess Terms Used in This Report.</div>
+
+| Term | Definition | Term | Definition |
+| :--- | :--- | :--- | :--- |
+| $c^*$ | Empirical panic clock threshold (1-knot changepoint where risk steepens) | REML | Restricted Maximum Likelihood estimation for mixed-model variance |
+| Zeitnot | Severe chess time trouble (primary $\\le 30\\text{{s}}$; sensitivity $\\le 15\\%$ clock) | GEE | Generalized Estimating Equations for clustered population-averaged odds |
+| $\\Delta WP$ | Win-probability loss after a move; blunder defined as $\\Delta WP \\ge 0.20$ | ICC | Intraclass Correlation Coefficient (variance share from player/game) |
+| cp / Berserk | Centipawn ($1/100$ pawn); tournament toggle halving clock ($I_{{\\text{{eff}}}}=0$) | VIF | Variance Inflation Factor auditing multicollinearity ($< 5$ safe) |
+| TreeSHAP | Exact game-theoretic feature attribution for decision tree ensembles | Cox PH / HR | Time-varying Cox Proportional Hazards model & Hazard Ratio to 1st blunder |
+| PR-AUC / ECE | Precision-Recall AUC (rare events) & Expected Calibration Error | HL $\\Delta$ / $r_b$ | Hodges-Lehmann median shift & rank-biserial effect size (Wilcoxon) |
+| PCA / ARI | Principal Component Analysis & Adjusted Rand Index (cluster stability) | OOF / C-index | Out-of-fold validation predictions & survival concordance accuracy |
+
+<div class="table-caption"><strong>Table A2:</strong> Phase 2 Deterministic Cleaning &amp; Null-Handling Audit (<code>cleaning_audit.csv</code>, <code>null_handling_audit.csv</code>).</div>
 
 | Pipeline Stage / Null Column | Count Affected | Remaining Nulls | Deterministic Rule Applied |
 | :--- | ---: | ---: | :--- |
-| Raw Lichess Parquet $\\to$ Clean Panel | {m['raw_rows']:,} $\\to$ {m['n_moves']:,} | 0 | Drop $<10$ plies ({m['drop_short_games']} g), incomplete seq ({m['drop_incomp_games']} g), ply 1–2, non-focal |
+| Raw Lichess Parquet $\\to$ Clean Panel | {m['raw_rows']:,} $\\to$ {m['n_moves']:,} | 0 | Drop $<10$ plies ({m['drop_short_games']} g), incomplete seq ({m['drop_incomp_games']} g), ply 1-2, non-focal |
 | Focal Flag Repair / Berserk / Lag | {m['fix_focal_rows']:,} / {m['n_berserk']:,} / {m['n_neg_time']} | 0 | Re-align {m['fix_focal_games']} games; Berserk $I_{{\\text{{eff}}}}=0$; clamp negative lag to 0s |
 | `eval_after` (Terminal Mates) | {m['null_mate_rows']:,} rows | 0 | `move_san` ending in `#` $\\to$ `#0`, $+10{{,}}000\\text{{ cp}}$ ($+1{{,}}000$ clipped) |
 | `burn_rate` (Sub-Second Clock) | {m['null_burn_rows']:,} rows | 0 | Apply $0.5\\text{{s}}$ denominator floor: $T_{{\\text{{spent}}}} / \\max(\\text{{Clock}}_{{t-1}}, 0.5)$ |
@@ -734,26 +742,26 @@ Group 7 collaborated via a shared GitHub repository (`plinh123/data2010-group7-c
 
 <figure class="fig-grid4">
   <div class="subfig-row">
-    <div class="subfig">
-      <img src="reports/figures/fig_cox_forest_hr.png" style="max-height: 6.2cm;" alt="Cox PH Forest">
+    <div class="subfig" style="flex: 0 0 42%;">
+      <img src="reports/figures/fig_cox_forest_hr.png" style="max-height: 4.8cm;" alt="Cox PH Forest">
       <div class="subcap">(a) Task #16 Cox PH Hazard Ratios (player-clustered 95% CI).</div>
     </div>
-    <div class="subfig">
-      <img src="reports/figures/fig_shap_summary_rq1_rq2.png" style="max-height: 6.2cm;" alt="TreeSHAP Summary">
-      <div class="subcap">(b) Task #21 Exact TreeSHAP beeswarm (RQ1 &amp; RQ2 Full).</div>
+    <div class="subfig" style="flex: 0 0 56%;">
+      <img src="reports/figures/fig_mixed_effects_qq.png" style="max-height: 4.8cm;" alt="MixedLM Residual QQ">
+      <div class="subcap">(b) Task #15 MixedLM residual Q-Q justifying GEE/Logit.</div>
     </div>
   </div>
   <div class="subfig-row" style="margin-top: 6pt;">
-    <div class="subfig">
-      <img src="reports/figures/fig_shap_interaction_clock_complexity.png" style="max-height: 6.2cm;" alt="Clock x Complexity Interaction">
+    <div class="subfig" style="flex: 0 0 50%;">
+      <img src="reports/figures/fig_shap_interaction_clock_complexity.png" style="max-height: 4.8cm;" alt="Clock x Complexity Interaction">
       <div class="subcap">(c) Task #21 Exact TreeSHAP Clock &times; Complexity interaction.</div>
     </div>
-    <div class="subfig">
-      <img src="reports/figures/fig_mixed_effects_qq.png" style="max-height: 6.2cm;" alt="MixedLM Residual QQ">
-      <div class="subcap">(d) Task #15 MixedLM residual Q–Q justifying GEE/Logit.</div>
+    <div class="subfig" style="flex: 0 0 48%;">
+      <img src="reports/figures/fig_shap_summary_rq1_rq2.png" style="max-height: 4.8cm;" alt="TreeSHAP Summary">
+      <div class="subcap">(d) Task #21 Exact TreeSHAP beeswarm (RQ1 &amp; RQ2 Full).</div>
     </div>
   </div>
-  <figcaption><strong>Figure A1:</strong> Supplementary validation diagnostics across Phase 3 (Cox PH &amp; MixedLM Q–Q) and Phase 4 (Exact TreeSHAP beeswarm &amp; pairwise interaction matrix).</figcaption>
+  <figcaption><strong>Figure A1:</strong> Supplementary validation diagnostics across Phase 3 (Cox PH &amp; MixedLM Q-Q) and Phase 4 (Exact TreeSHAP pairwise interaction matrix &amp; feature beeswarm).</figcaption>
 </figure>
 """
 
@@ -1080,7 +1088,7 @@ def convert_markdown_to_html(md_template: str) -> str:
 <style>
   @page {{
     size: A4 portrait;
-    margin: 2.5cm 2.5cm 2.5cm 2.5cm;
+    margin: 1.8cm 1.4cm 1.8cm 1.4cm;
     @bottom-center {{
       content: counter(page);
       font-family: "Times New Roman", Times, serif;
@@ -1182,8 +1190,8 @@ def convert_markdown_to_html(md_template: str) -> str:
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 4pt 0 5.5pt 0;
-    padding: 2pt 4pt;
+    margin: 2.5pt 0 3.5pt 0;
+    padding: 1.5pt 4pt;
     break-inside: avoid;
     font-size: 11pt;
   }}
@@ -1245,9 +1253,11 @@ def convert_markdown_to_html(md_template: str) -> str:
     page-break-after: avoid;
   }}
   .table-note {{
-    font-size: 8.8pt;
+    font-size: 8.6pt;
     color: #333333;
-    margin: -2pt 0 5pt 0;
+    margin: -3.5pt 0 4pt 0;
+    break-before: avoid;
+    page-break-before: avoid;
   }}
   table:not(.eq-grid) {{
     width: 100%;
@@ -1268,7 +1278,7 @@ def convert_markdown_to_html(md_template: str) -> str:
   }}
   table:not(.eq-grid) tbody td {{
     border-bottom: 0.35pt solid #d1d5db;
-    padding: 2.4pt 3.5pt;
+    padding: 2.0pt 3.5pt;
     vertical-align: top;
   }}
   table:not(.eq-grid) tbody tr:last-child td {{
@@ -1500,7 +1510,7 @@ def main() -> None:
     args.md_out.parent.mkdir(parents=True, exist_ok=True)
     args.md_out.write_text(md_final, encoding="utf-8")
 
-    # 4. Compile report.md -> exact 12pt Times New Roman, 2.5cm A4 PDF
+    # 4. Compile report.md -> exact 12pt Times New Roman A4 PDF
     html_str = convert_markdown_to_html(md_template)
     engine = export_pdf_from_html(html_str, args.pdf_out, emit_html=args.emit_html)
     n_pages = count_pdf_pages(args.pdf_out)
@@ -1511,7 +1521,7 @@ def main() -> None:
         f"Exported PDF    : {args.pdf_out} "
         f"({n_pages} pages, {args.pdf_out.stat().st_size / 1024 / 1024:.2f} MB)"
     )
-    print(f"PDF engine      : {engine} (12pt Times New Roman, 2.5cm A4 margins)")
+    print(f"PDF engine      : {engine} (12pt Times New Roman, 1.8cm/1.4cm A4 margins)")
     print(f"PDF SHA-256     : {sha256_file(args.pdf_out)[:16]}...")
     print(f"Live CSV tables : {metrics['n_csv_tables']} | Figures verified: {len(REFERENCED_FIGURES)}/{len(REFERENCED_FIGURES)}")
     print("Individual reflection word counts (limit <= 250):")

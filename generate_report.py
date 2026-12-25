@@ -62,89 +62,90 @@ INDIVIDUAL_REFLECTIONS: list[tuple[str, str, str]] = [
         "Do Phuong Linh",
         "Team Leader",
         (
-            "As team leader, I was in charge of overall project coordination, building the Lichess API "
-            "ingestion and database pipeline, handling residual missing values in Python, fitting the "
-            "mixed-effects and GEE models, developing the pacing archetype clustering, and putting "
-            "together the final reproducibility runner and report. The hardest challenge was keeping "
-            "everyone's work compatible as the scope evolved, especially when we shifted away from our "
-            "early R and MICE plan and ran into cross-environment packaging and report compilation "
-            "issues near the deadline. Through this, I learned that clear data contracts and early "
-            "auditing save far more time than jumping straight into modeling, and that surprising "
-            "findings often come from questioning our own intuition. Next time, I want to freeze the "
-            "shared schema and test the full end-to-end automation much earlier in the timeline, "
-            "leaving more breathing room for review and rehearsal rather than solving integration "
-            "hurdles in the final week."
+            "As team leader, I was in charge of coordinating the project, building the Lichess API "
+            "ingestion and database pipeline, formulating our blunder and time-pressure metrics, "
+            "co-leading deterministic null handling and mixed-effects modeling, developing the pacing "
+            "archetype clustering and resilience analysis, and assembling the reproducibility runner "
+            "and final report. The hardest challenge was keeping everyone's work compatible as the "
+            "scope evolved, especially when we moved away from our early R and MICE plan and ran into "
+            "cross-environment packaging and report compilation hurdles near the deadline. Through "
+            "this, I learned that clear data contracts and early auditing save far more time than "
+            "rushing into modeling, and that the most interesting findings often come from questioning "
+            "our own assumptions. Next time, I want to freeze the shared schema and test end-to-end "
+            "automation much earlier in the timeline, leaving more room for thorough team review and "
+            "presentation rehearsal."
         ),
     ),
     (
         "Nguyen Ha My",
-        "Statistical Inference",
+        "Statistical Inference and Validation",
         (
-            "My main responsibility was auditing missingness in the cleaned dataset, helping prepare the "
-            "inference panels, and leading the survival analysis to study how long players last before "
-            "their first major mistake. Structuring move-by-move chess records into a proper "
-            "time-varying survival format proved trickier than expected, because censoring rules, "
-            "repeated games per player, and proportional-hazards violations all required careful "
-            "checking before we could trust the results. I also had to rethink my initial assumptions "
-            "when longer sessions did not simply show steady fatigue, which pushed me to understand "
-            "selection effects in observational data. From this experience, I learned how important "
-            "diagnostic checks and clear communication across modeling tracks are when turning raw "
-            "statistical outputs into honest conclusions. If I were to do a similar project again, I "
-            "would sketch out the survival panel structure and diagnostic plan before writing code, "
-            "and document edge cases earlier so teammates can review them alongside the main pipeline."
+            "My main responsibilities spanned missingness auditing in Phase 2, helping prepare and "
+            "analyze the Track 3 statistical inference panels, leading the paired pre- and post-blunder "
+            "timing tests, and helping validate player resilience across pacing archetypes in Track 5. "
+            "The biggest challenge was dealing with subtle real-world quirks in chess clock data, "
+            "such as tied integer-second thinking times, overlapping blunder windows within the same "
+            "game, and repeated observations per player that can easily inflate statistical "
+            "significance if handled carelessly. Auditing those edge cases also pushed me to rethink "
+            "how we frame behavioral shifts, since players actually paused longer on blunder moves "
+            "rather than simply rushing blindly. Through this project, I learned how critical "
+            "non-parametric player-level aggregation and transparent caveat auditing are for honest "
+            "inference. Next time, I would map out potential statistical edge cases and independence "
+            "assumptions before running tests so our diagnostic checks are built in from the start."
         ),
     ),
     (
         "Tran Tuan Phong",
-        "Cleaning and Non-Parametric Inference",
+        "Data Cleaning and Statistical Inference",
         (
-            "I was primarily responsible for cleaning the raw Stockfish evaluations and clock logs in "
-            "Phase 2, helping prepare the inference panels, and running the paired Wilcoxon tests "
-            "comparing thinking time right before, during, and after a blunder. One of the main "
-            "challenges was uncovering quiet data quirks hidden inside online chess logs, such as "
-            "special tournament clock rules and minor network timing glitches, which could easily "
-            "distort pacing metrics if overlooked. Designing a fair statistical test was also subtle, "
-            "since treating every move as independent can exaggerate significance when the same "
-            "players appear repeatedly. I learned how much careful domain cleaning shapes downstream "
-            "discoveries, and how non-parametric player-level checks protect behavioral claims from "
-            "overstatement. Next time, I would write lightweight automated sanity checks right beside "
-            "every cleaning step so unusual patterns surface immediately instead of showing up later "
-            "during modeling."
+            "I was primarily responsible for co-building the Phase 2 data cleaning pipeline for "
+            "Stockfish evaluations and chess clock logs, documenting and preparing the Track 3 "
+            "analytical panels, and collaborating across our statistical inference tests covering "
+            "mixed-effects, survival, and paired blunder timing. One of the main challenges was "
+            "uncovering hidden quirks inside online chess records, such as tournament Berserk clock "
+            "rules, incomplete evaluation sequences, and minor network timing anomalies that could "
+            "quietly distort downstream analysis if missed. Bridging raw cleaned moves into clear, "
+            "reproducible inference tables for teammates also taught me how easily small schema "
+            "misunderstandings can slow a group down. From this experience, I learned how much "
+            "disciplined data cleaning and clear documentation determine the reliability of every "
+            "model built afterward. Next time, I would pair every cleaning step with lightweight "
+            "automated sanity checks and write clear usage notes right alongside the code from day one."
         ),
     ),
     (
         "Le Cong Duy",
-        "Supervised Machine Learning",
+        "Data Cleaning and Supervised ML Co-Lead",
         (
-            "My role focused on contributing to the Phase 2 cleaning rules and co-leading the "
-            "supervised machine learning track, specifically designing the leakage-free validation "
-            "harness and benchmarking continuous move-error regression models. A major challenge was "
-            "making sure our evaluation setup genuinely reflected unseen players and avoided subtle "
-            "information leaks across moves, games, and sessions, while also keeping training runs "
-            "practical on local hardware. Comparing simple linear models against gradient boosted "
-            "trees taught me why matching the model structure to non-linear human behavior matters "
-            "just as much as feature engineering, and why visual tools like partial dependence plots "
-            "are essential for explaining model behavior clearly. Next time, I would set up a shared "
-            "environment file and run a quick lightweight baseline across all machines on day one so "
-            "we spend less time troubleshooting local package differences and more time exploring "
-            "feature ideas."
+            "My role focused on co-building and refactoring the Phase 2 data cleaning pipeline and "
+            "co-leading the Track 4 supervised machine learning workflow, especially designing the "
+            "leakage-free validation harness, benchmarking continuous move-error regression models, "
+            "and collaborating on our blunder prediction and explainability runs. A major challenge "
+            "was ensuring our cross-validation split genuinely tested generalization to unseen players "
+            "without subtle leakage across moves, games, or sessions, while still keeping model "
+            "training manageable on local machines. Comparing simple linear baselines against tree "
+            "ensembles showed me how strongly non-linear interactions shape human decision breakdown "
+            "under pressure, and how valuable partial dependence visuals are for turning complex "
+            "models into intuitive stories. Next time, I would lock down a shared environment "
+            "specification and run a fast end-to-end baseline on every teammate's machine early on so "
+            "we spend less time troubleshooting local setup issues and more time refining features."
         ),
     ),
     (
         "Lam Minh Tuan",
-        "Machine Learning and Explainability",
+        "Survival Analysis and Supervised ML Co-Lead",
         (
-            "I supported panel preparation early on and co-led the pre-move blunder prediction ablation "
-            "and explainability work to locate when players begin to panic under time pressure. The "
-            "toughest part was drawing a strict boundary between what is genuinely known before a move "
-            "versus afterward, while handling severe class imbalance and troubleshooting local library "
-            "compatibility problems when computing feature attributions. Working through those "
-            "obstacles taught me that probability calibration and careful ablation design are crucial "
-            "if a predictive model is meant to be useful in practice, and that explainability methods "
-            "can bridge predictive modeling with real behavioral insights. In a future project, I "
-            "would prototype the explainability pipeline earlier on a small sample to catch platform "
-            "compatibility issues ahead of time, and collaborate even closer with the statistical "
-            "modeling team while selecting candidate features."
+            "I worked across two connected modeling tracks: helping build the Track 3 inference panels "
+            "and leading the Cox proportional hazards survival analysis of time to first blunder, "
+            "while also co-leading the Track 4 machine learning pipeline, focusing on pre-move blunder "
+            "early-warning classification and TreeSHAP panic-threshold discovery. Structuring "
+            "move-by-move games into a clean time-varying survival format while checking censoring and "
+            "proportional-hazards assumptions was tricky, and in Track 4 it took real discipline to "
+            "prevent post-move leakage, handle class imbalance, and work around local library "
+            "compatibility snags on Windows. Seeing survival curves and explainable tree models point "
+            "to consistent behavioral patterns taught me how much stronger a project becomes when "
+            "statistical modeling and machine learning reinforce each other. Next time, I would sketch "
+            "out the survival schema and test explainability dependencies on a small sample much "
+            "earlier, giving our team more time to iterate on features and polish interpretations together."
         ),
     ),
 ]
@@ -665,17 +666,19 @@ python generate_report.py                          # Live-CSV report.md + PDF re
 
 ## Team Contribution Statement
 
-Group 7 collaborated via a shared GitHub repository (`plinh123/data2010-group7-chess-zeitnot`), a milestone tracker, and strict Parquet/YAML interfaces so Tracks 3, 4, and 5 could run in parallel on the identical cleaned panel (`data/processed/moves_nulls_handled.parquet`). Table 6 documents each member's roles and deliverables.
+Group 7 collaborated via a shared GitHub repository (`plinh123/data2010-group7-chess-zeitnot`), our shared [DATA2010_Group7_Tasks](https://docs.google.com/spreadsheets/d/1jDbFXpxyGAqr4JDZi2N3MJ-8qpHC5M5aCyc9LEyBQXc/edit?usp=drivesdk) task division sheet, and strict Parquet/YAML interfaces so Tracks 3, 4, and 5 could run in parallel on the identical cleaned panel (`data/processed/moves_nulls_handled.parquet`). Table 6 summarizes each member's assigned tasks and deliverables.
 
-<div class="table-caption"><strong>Table 6:</strong> Group 7 Roles, Track Ownership, Code Deliverables, and Report Responsibilities.</div>
+<div class="table-caption"><strong>Table 6:</strong> Group 7 Roles, Assigned Tasks (<a href="https://docs.google.com/spreadsheets/d/1jDbFXpxyGAqr4JDZi2N3MJ-8qpHC5M5aCyc9LEyBQXc/edit?usp=drivesdk">DATA2010_Group7_Tasks</a>), and Code Deliverables.</div>
 
-| Member | Role / GitHub | Primary Code Deliverables & Report Responsibilities |
-| :--- | :--- | :--- |
-| Do Phuong Linh | Team Leader (`@plinh123`) | Led project framing, repository/config setup, Phase 1 Lichess API ingestion & 3NF SQLite/session architecture (`phase1_ingestion_py/`), Phase 2 math formulation & deterministic null handling (`02_handle_nulls.py`), Track 3 Task #15 hierarchical mixed-effects/GEE/Logit (`01_mixed_effects.py`), Track 5 PCA/K-Means/GMM pacing archetypes & resilience (`phase5_clustering_py/`), end-to-end reproducibility runner (`run_repro.py`), slides, and final report integration. |
-| Nguyen Ha My | Statistical Inference (`@Moriarty2011`) | Co-authored Phase 2 missingness audit (`null_handling_audit.csv`), co-built Track 3 analytical panels (`00_prep_inference_panels.py`), led Task #16 Cox Proportional Hazards survival analysis (`02_cox_survival.py`: Kaplan-Meier, time-varying & game-level Cox PH, Schoenfeld diagnostics, forest & survival figures), and authored RQ3 survival narrative. |
-| Tran Tuan Phong | Cleaning & Non-Parametric Tests (`@tpdangcap`) | Co-authored Phase 2 filtering, Stockfish regex parsing, Berserk/lag clock cleaning (`01_audit_clean.py`), co-built Track 3 analytical panels, led Task #17 paired pre-/post-blunder Wilcoxon Signed-Rank testing (`03_paired_wilcoxon.py`: player/move/disjoint sensitivity, Holm-Bonferroni, Hodges-Lehmann CIs, timing-shift figure), and authored RQ3 timing-shift narrative. |
-| Le Cong Duy | Supervised ML Co-Lead (`@Dayellowthing`) | Co-authored Phase 2 cleaning & audit rules (`01_audit_clean.py`), co-led Track 4 supervised ML architecture: Task #18 leakage-free player-grouped CV harness & feature contracts (`cv_utils.py`), Task #19 RQ1 continuous regression benchmark (`01_rq1_regression.py`: Dummy, Ridge, LightGBM, XGBoost, subgroup diagnostics, 2D PDP surfaces), and RQ1 ML interpretation. |
-| Lam Minh Tuan | ML & Explainability Co-Lead (`@pery1812`) | Supported Track 3 panel preparation and survival checks, co-led Track 4 RQ2 early-warning blunder classification (`02_rq2_classification.py`: Set B1 rhythm-only vs. Set B2 full pre-move ablation, Platt calibration, threshold trade-offs), Task #21 exact TreeSHAP explainability & critical panic clock discovery (`03_shap_panic_threshold.py`), and RQ2 interpretation. |
+| Member | Role / GitHub | Sheet Tasks | Primary Code Deliverables & Report Responsibilities |
+| :--- | :--- | :--- | :--- |
+| Do Phuong Linh | Team Leader (`@plinh123`) | #1-#6, #11-#13, #15, #22-#24, #26-#28 | Led project framing, repo/config setup, and Phase 1 Lichess API ingestion, 3NF SQLite schema/loader, move-tree parser, and session/tilt aggregation (`phase1_ingestion_py/`); authored Phase 2 math formulation (`02_feature_math.py`) and co-led deterministic null handling (`02_handle_nulls.py`); co-led Track 3 Task #15 mixed-effects/GEE/Logit (`01_mixed_effects.py`); led Track 5 pacing archetypes (`01_pacing_archetypes.py`), co-led resilience profiling (`02_archetype_resilience.py`), and built `run_repro.py`, slides, and final report integration (`generate_report.py`). |
+| Nguyen Ha My | Statistical Inference & Validation (`@Moriarty2011`) | #12-#17, #23, #26, #28 | Co-led Phase 2 missingness audit and deterministic null handling (`02_handle_nulls.py`, `null_handling_audit.csv`); co-built Track 3 analytical panels (`00_prep_inference_panels.py`) and collaborated across Track 3 inference (#15 mixed-effects, #16 Cox survival, and leading #17 paired pre-/post-blunder Wilcoxon Signed-Rank tests & timing audit in `03_paired_wilcoxon.py`); co-validated Track 5 archetype resilience profiling (`02_archetype_resilience.py`); co-authored Track 2, RQ3, and Final Report sections. |
+| Tran Tuan Phong | Data Cleaning & Statistical Inference (`@tpdangcap`) | #7-#10, #13-#17, #26, #28 | Co-authored Phase 2 raw audit, game/ply filtering, Stockfish regex evaluation parsing, and Berserk/lag thinking-time cleaning (`01_audit_clean.py`); co-built and documented Track 3 analytical inference panels (`00_prep_inference_panels.py`); collaborated across Track 3 statistical inference (#15 mixed-effects, #16 Cox survival, and #17 paired pre-/post-blunder Wilcoxon testing); co-authored Track 2, RQ3, and Final Report sections. |
+| Le Cong Duy | Data Cleaning & Supervised ML Co-Lead (`@Dayellowthing`) | #7-#10, #13, #18-#21, #26, #28 | Co-authored and refactored Phase 2 raw audit, filtering, Stockfish parsing, and clock cleaning (`01_audit_clean.py`); co-led Track 4 supervised ML across Tasks #18-#21, focusing on Task #18 leakage-free player-grouped CV harness (`cv_utils.py`), Task #19 RQ1 continuous error regression & 2D PDP surfaces (`01_rq1_regression.py`), and joint RQ2/TreeSHAP benchmarking; co-authored Track 2, RQ1-RQ2, and Final Report sections. |
+| Lam Minh Tuan | Survival Analysis & Supervised ML Co-Lead (`@pery1812`) | #13-#14, #16, #18-#21, #26, #28 | Co-built Track 3 analytical panels (`00_prep_inference_panels.py`) and led Task #16 Cox proportional hazards survival analysis (`02_cox_survival.py`: Kaplan-Meier, time-varying & player-clustered Cox PH, Schoenfeld diagnostics); co-led Track 4 supervised ML across Tasks #18-#21, focusing on Task #20 RQ2 early-warning ablation & Platt calibration (`02_rq2_classification.py`) and Task #21 exact TreeSHAP panic clock threshold discovery (`03_shap_panic_threshold.py`); co-authored Track 2, RQ1-RQ2, and Final Report sections. |
+
+<div class="table-note">Full task division log (#1-#28), deadlines, branches, and execution commands: <a href="https://docs.google.com/spreadsheets/d/1jDbFXpxyGAqr4JDZi2N3MJ-8qpHC5M5aCyc9LEyBQXc/edit?usp=drivesdk">DATA2010_Group7_Tasks (Google Sheets)</a>.</div>
 
 ### Collaboration Workflow and Team Issue Audit
 - Integration & Quality Assurance: Every track consumed the identical deterministic `moves_nulls_handled.parquet` snapshot and shared `random_seed = {m['seed']}` in `config/config.yaml`. Merges were validated against `run_repro.py --verify-only` and `generate_report.py` so all pipeline artifacts and report metrics stayed synchronized and conflict-free.
@@ -1126,6 +1129,10 @@ def convert_markdown_to_html(md_template: str) -> str:
   }}
   .authors {{ font-size: 10.6pt; margin-bottom: 2pt; }}
   .meta-line {{ font-size: 9.8pt; color: #333333; }}
+  a {{
+    color: #1b4f72;
+    text-decoration: underline;
+  }}
   .meta-line a {{ color: #1b4f72; text-decoration: none; }}
 
   h2 {{
@@ -1325,10 +1332,14 @@ def convert_markdown_to_html(md_template: str) -> str:
 
   table.team-table td:first-child {{
     white-space: nowrap;
-    padding-right: 7pt;
+    padding-right: 6pt;
   }}
   table.team-table td:nth-child(2) {{
-    width: 22%;
+    width: 19%;
+  }}
+  table.team-table td:nth-child(3) {{
+    width: 14%;
+    font-size: 8.1pt;
   }}
   .reflection-item {{
     break-inside: avoid;

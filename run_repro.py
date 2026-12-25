@@ -38,7 +38,10 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-import yaml
+try:
+    import yaml  # type: ignore[import-untyped]
+except ImportError:
+    yaml = None
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 DEFAULT_CONFIG = PROJECT_ROOT / "config" / "config.yaml"
@@ -63,9 +66,18 @@ MANIFEST_FIELDS = [
 # required to reproduce Phases 2-5 from the archived raw/processed Parquet).
 PHASE_REQUIRED_PACKAGES: dict[int, tuple[str, ...]] = {
     2: ("numpy", "pandas", "pyarrow"),
-    3: ("numpy", "pandas", "pyarrow", "scipy", "statsmodels", "lifelines", "matplotlib", "seaborn", "PyYAML"),
+    3: ("numpy", "pandas", "pyarrow", "scipy", "statsmodels", "patsy", "lifelines", "matplotlib", "seaborn", "PyYAML"),
     4: ("numpy", "pandas", "pyarrow", "scipy", "scikit-learn", "xgboost", "lightgbm", "joblib", "matplotlib", "seaborn", "PyYAML"),
     5: ("numpy", "pandas", "pyarrow", "scipy", "scikit-learn", "matplotlib", "seaborn", "PyYAML"),
+}
+
+# Concrete import probes per phase to catch broken/blocked native DLL extensions
+# (e.g., Windows Application Control blocking unsigned wheels) before Phase 2 runs.
+PHASE_IMPORT_PROBES: dict[int, tuple[str, ...]] = {
+    2: ("numpy", "pandas", "pyarrow"),
+    3: ("scipy", "statsmodels.api", "patsy", "lifelines", "matplotlib", "seaborn", "yaml"),
+    4: ("sklearn", "xgboost", "lightgbm", "joblib", "matplotlib", "yaml"),
+    5: ("sklearn", "scipy", "matplotlib", "seaborn", "yaml"),
 }
 
 
@@ -227,40 +239,176 @@ def load_random_seed(config_path: Path) -> int:
     """Read cross_validation.random_seed from config/config.yaml (default 2010)."""
     seed = 2010
     if config_path.exists():
-        with open(config_path, "r", encoding="utf-8") as f:
-            cfg = yaml.safe_load(f) or {}
-        seed = int(cfg.get("cross_validation", {}).get("random_seed", seed))
+        text = config_path.read_text(encoding="utf-8")
+        if yaml is not None:
+            cfg = yaml.safe_load(text) or {}
+            seed = int(cfg.get("cross_validation", {}).get("random_seed", seed))
+        else:
+            m = re.search(r"random_seed\s*:\s*(\d+)", text)
+            if m:
+                seed = int(m.group(1))
     return seed
 
 
-def _is_installed(pkg: str) -> bool:
-    try:
-        importlib.metadata.version(pkg)
-        return True
-    except importlib.metadata.PackageNotFoundError:
-        return False
+def _candidate_interpreters() -> list[Path]:
+    """Return ordered list of standard local Python/Conda interpreters as fallback."""
+    home = Path.home()
+    if os.name == "nt":
+        rel_venv = Path("Scripts") / "python.exe"
+        conda_bins = [
+            home / "anaconda3" / "python.exe",
+            home / "miniconda3" / "python.exe",
+            home / "miniforge3" / "python.exe",
+            Path(r"C:\ProgramData\anaconda3\python.exe"),
+            Path(r"C:\ProgramData\miniconda3\python.exe"),
+        ]
+    else:
+        rel_venv = Path("bin") / "python"
+        conda_bins = [
+            home / "anaconda3" / "bin" / "python",
+            home / "miniconda3" / "bin" / "python",
+            home / "miniforge3" / "bin" / "python",
+        ]
+
+    candidates: list[Path] = [Path(sys.executable)]
+    conda_prefix = os.environ.get("CONDA_PREFIX")
+    if conda_prefix:
+        p = Path(conda_prefix) / ("python.exe" if os.name == "nt" else Path("bin") / "python")
+        candidates.append(p)
+    candidates.append(PROJECT_ROOT / ".venv" / rel_venv)
+    candidates.extend(conda_bins)
+
+    seen: set[str] = set()
+    unique: list[Path] = []
+    for c in candidates:
+        if not c.exists():
+            continue
+        key = str(c.resolve()).lower()
+        if key not in seen:
+            seen.add(key)
+            unique.append(c)
+    return unique
+
+
+def _probe_interpreter(py_exe: Path, modules: list[str]) -> tuple[bool, str, str]:
+    """Test whether `py_exe` can import every required module (catching missing pkgs & DLL blocks)."""
+    code = (
+        "import importlib, sys\n"
+        "mods = sys.argv[1:]\n"
+        "for m in mods:\n"
+        "    importlib.import_module(m)\n"
+        "print(sys.version.split()[0])\n"
+    )
+    proc = subprocess.run(
+        [str(py_exe), "-c", code, *modules],
+        cwd=str(PROJECT_ROOT),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode == 0:
+        return True, proc.stdout.strip(), ""
+    err_lines = [ln.strip() for ln in (proc.stderr or proc.stdout).splitlines() if ln.strip()]
+    err_tail = err_lines[-1] if err_lines else f"exit code {proc.returncode}"
+    return False, "", err_tail
+
+
+def resolve_worker_python(
+    selected_phases: set[int],
+    verify_only: bool,
+    with_report: bool,
+) -> tuple[Path, str]:
+    """Select a healthy Python interpreter capable of importing all required modules."""
+    probes: set[str] = set()
+    if not verify_only:
+        for ph in selected_phases:
+            probes.update(PHASE_IMPORT_PROBES.get(ph, ()))
+    if with_report:
+        probes.update(("pandas", "yaml", "markdown"))
+
+    if not probes:
+        return Path(sys.executable), sys.version.split()[0]
+
+    ordered_mods = sorted(probes)
+    current = Path(sys.executable)
+    ok, ver, primary_err = _probe_interpreter(current, ordered_mods)
+    if ok:
+        return current, ver
+
+    print(f"[WARN] Active Python ({current}) failed startup import check: {primary_err}")
+    for cand in _candidate_interpreters():
+        if cand.resolve() == current.resolve():
+            continue
+        c_ok, c_ver, _ = _probe_interpreter(cand, ordered_mods)
+        if c_ok:
+            print(
+                f"[INFO] Switching pipeline interpreter to compatible environment: "
+                f"{cand} (Python {c_ver})"
+            )
+            return cand, c_ver
+
+    raise RuntimeError(
+        f"Current Python ({current}) cannot import all required modules ({', '.join(ordered_mods)}).\n"
+        f"Error: {primary_err}\n"
+        f"Install requirements in a Python 3.11-3.13 or Anaconda environment: pip install -r requirements.txt"
+    )
+
+
+def _installed_packages_in(py_exe: Path) -> set[str]:
+    """Return lowercase installed distribution names in `py_exe`."""
+    if py_exe.resolve() == Path(sys.executable).resolve():
+        return {
+            (d.metadata["Name"] or "").lower().replace("_", "-")
+            for d in importlib.metadata.distributions()
+            if d.metadata.get("Name")
+        }
+    code = (
+        "import importlib.metadata as m\n"
+        "print('\\n'.join((d.metadata['Name'] or '').lower().replace('_', '-') "
+        "for d in m.distributions() if d.metadata.get('Name')))\n"
+    )
+    proc = subprocess.run(
+        [str(py_exe), "-c", code],
+        cwd=str(PROJECT_ROOT),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return {ln.strip() for ln in proc.stdout.splitlines() if ln.strip()}
 
 
 def check_requirements(
     req_path: Path,
     selected_phases: set[int],
     verify_only: bool,
+    with_report: bool,
     strict: bool,
+    worker_python: Path,
 ) -> list[str]:
     """Check phase-required packages (fail fast on execution) and audit requirements.txt."""
+    installed = _installed_packages_in(worker_python)
+
+    def _has_pkg(name: str) -> bool:
+        return name.lower().replace("_", "-") in installed
+
     # 1. Fail fast before executing phases if required packages are missing
+    needed: set[str] = set()
     if not verify_only:
-        needed: set[str] = set()
         for ph in selected_phases:
             needed.update(PHASE_REQUIRED_PACKAGES.get(ph, ()))
-        missing_exec = sorted(p for p in needed if not _is_installed(p))
+    if with_report:
+        needed.update(("pandas", "PyYAML", "Markdown"))
+
+    if needed:
+        missing_exec = sorted(p for p in needed if not _has_pkg(p))
         if missing_exec:
             raise RuntimeError(
                 f"Missing required packages for Phase(s) {sorted(selected_phases)} "
-                f"in {sys.executable}: {', '.join(missing_exec)}\n"
-                f"Install with: \"{sys.executable}\" -m pip install {' '.join(missing_exec)}"
+                f"in {worker_python}: {', '.join(missing_exec)}\n"
+                f"Install with: \"{worker_python}\" -m pip install {' '.join(missing_exec)}"
             )
-        print(f"[OK]   All packages required for Phase(s) {sorted(selected_phases)} are installed.")
+        scope_label = f"Phase(s) {sorted(selected_phases)}" + (" + report" if with_report else "")
+        print(f"[OK]   All packages required for {scope_label} are installed and importable.")
 
     # 2. Full requirements.txt audit (only enforces in --strict mode)
     if not req_path.exists():
@@ -275,7 +423,7 @@ def check_requirements(
         pkg = re.split(r"[<>=!~;\[]", line, maxsplit=1)[0].strip()
         if not pkg:
             continue
-        if not _is_installed(pkg):
+        if not _has_pkg(pkg):
             missing_all.append(pkg)
 
     if missing_all:
@@ -310,8 +458,8 @@ def verify_prerequisites(selected_phases: set[int]) -> None:
         )
 
 
-def run_step(step: PipelineStep, seed: int) -> float:
-    """Execute one Python module via sys.executable -m and return elapsed seconds."""
+def run_step(step: PipelineStep, seed: int, worker_python: Path) -> float:
+    """Execute one Python module via worker_python -m and return elapsed seconds."""
     env = os.environ.copy()
     env["PYTHONHASHSEED"] = str(seed)
     env["PYTHONUTF8"] = "1"
@@ -326,7 +474,7 @@ def run_step(step: PipelineStep, seed: int) -> float:
         env.pop("OMP_NUM_THREADS", None)
         env.pop("OPENBLAS_NUM_THREADS", None)
 
-    cmd = [sys.executable, "-m", step.module]
+    cmd = [str(worker_python), "-m", step.module]
     print(f"\n[RUN]  Phase {step.phase} ({step.task_id}): {' '.join(cmd)}", flush=True)
     t0 = time.perf_counter()
     proc = subprocess.run(cmd, cwd=str(PROJECT_ROOT), env=env, check=False)
@@ -418,17 +566,25 @@ def main() -> None:
     run_ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     print(f"=== DATA2010 Group 7 Reproducibility Runner (seed={seed}) ===")
-    print(f"Python:   {sys.executable} ({sys.version.split()[0]})")
     print(
         f"Phases:   {sorted(selected_phases)} | verify_only={args.verify_only} "
         f"| with_report={args.with_report} | strict={args.strict}"
     )
 
+    worker_python, worker_ver = resolve_worker_python(
+        selected_phases=selected_phases,
+        verify_only=args.verify_only,
+        with_report=args.with_report,
+    )
+    print(f"Python:   {worker_python} ({worker_ver})")
+
     check_requirements(
         args.requirements,
         selected_phases=selected_phases,
         verify_only=args.verify_only,
+        with_report=args.with_report,
         strict=args.strict,
+        worker_python=worker_python,
     )
     verify_prerequisites(selected_phases)
 
@@ -463,7 +619,7 @@ def main() -> None:
             elapsed_str = ""
             status = "VERIFIED"
         else:
-            elapsed = run_step(step, seed=seed)
+            elapsed = run_step(step, seed=seed, worker_python=worker_python)
             elapsed_str = f"{elapsed:.2f}"
             status = "EXECUTED"
 
@@ -554,8 +710,8 @@ def main() -> None:
         env = os.environ.copy()
         env["PYTHONUTF8"] = "1"
         env["PYTHONIOENCODING"] = "utf-8"
-        print(f"\n[RUN]  Report Builder: {sys.executable} {report_script.name}", flush=True)
-        proc = subprocess.run([sys.executable, str(report_script)], cwd=str(PROJECT_ROOT), env=env, check=False)
+        print(f"\n[RUN]  Report Builder: {worker_python} {report_script.name}", flush=True)
+        proc = subprocess.run([str(worker_python), str(report_script)], cwd=str(PROJECT_ROOT), env=env, check=False)
         if proc.returncode != 0:
             raise RuntimeError(f"generate_report.py failed with exit code {proc.returncode}")
 

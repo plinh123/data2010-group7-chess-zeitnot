@@ -1,3 +1,4 @@
+# Recommended Python version: 3.11 - 3.13 (tested on Python 3.13.9 / Anaconda).
 # Core numerical & tabular pipeline (Phases 2-5)
 numpy>=1.26
 pandas>=2.2
@@ -9,6 +10,7 @@ seaborn>=0.13
 
 # Phase 3: Statistical inference & survival analysis
 statsmodels>=0.14
+patsy>=0.5.6
 lifelines>=0.29
 
 # Phase 4-5: Supervised ML, TreeSHAP & clustering

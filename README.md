@@ -4,7 +4,7 @@ This project investigates when and why human decision-making breaks down under t
 
 ## One-Line Reproducibility (Pipeline & Final Report)
 
-All configuration constants (`random_seed: 2010`, thresholds, paths) live in `config/config.yaml`. From the repository root with Python 3.11+ and dependencies installed:
+All configuration constants (`random_seed: 2010`, thresholds, paths) live in `config/config.yaml`. From the repository root with **Python 3.11–3.13** (tested on Python 3.13.9 / Anaconda; recommended over Python 3.14 on Windows where unsigned binary wheels such as `statsmodels` may trigger Windows Application Control) and dependencies installed:
 
 ```bash
 pip install -r requirements.txt
@@ -22,7 +22,7 @@ python run_repro.py --from-phase 2 --with-report
 python generate_report.py --run-pipeline
 ```
 
-> **Note:** Phase 1 (`src/phase1_ingestion_py/`) requires a Lichess API token and network access; Phases 2–5 and `generate_report.py` run **100% offline** from the committed Parquet snapshot (`data/interim/raw_moves.parquet` and `data/processed/moves_nulls_handled.parquet`).
+> **Note:** Phase 1 (`src/phase1_ingestion_py/`) requires a Lichess API token and network access; Phases 2–5 and `generate_report.py` run **100% offline** from the committed Parquet snapshot (`data/interim/raw_moves.parquet` and `data/processed/moves_nulls_handled.parquet`). PDF export uses local Chrome, Edge, or Chromium offline (with optional `weasyprint` fallback on headless Linux).
 
 ## Repository Structure
 

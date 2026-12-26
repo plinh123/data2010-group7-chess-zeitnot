@@ -8,6 +8,8 @@ All configuration constants (`random_seed: 2010`, thresholds, paths) live in `co
 
 ```bash
 pip install -r requirements.txt
+# Or for exact pinned versions (Python 3.13.9 / Anaconda):
+# pip install -r requirements-lock.txt   |   conda env create -f environment.yml
 
 # 1. Verify all 37 pipeline artifacts + SHA-256 manifest
 python run_repro.py --verify-only
